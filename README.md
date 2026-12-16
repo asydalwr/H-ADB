@@ -81,3 +81,13 @@ Produces a standalone signed installer at `dist\H-ADB-Setup.exe` and exports the
 - **ADB Sideload:** TWRP & Recovery ZIP queue with ZIP structure validation (`update-binary`, `payload.bin`, `anykernel.sh`, `module.prop`), auto-TWRP sideload trigger, cache/dalvik wipe, and live transfer progress.
 - **Screen Mirror:** Live 60/90 FPS mirroring, MP4 recording, instant `exec-out` screenshots, hardware keys, and zero-drop PiP detach/dock with automatic phone aspect-ratio sizing & 90° rotation.
 - **Device & Logcat Toolbox + Interactive Console:** Hardware/RAM/Storage/Battery/Security Patch dashboard, Display DPI/Reset tweaks, live filtered `logcat` viewer, and interactive `adb >` command bar.
+
+---
+
+## Developer & Contact / المطور والتواصل
+
+- **GitHub:** [https://github.com/asydalwr](https://github.com/asydalwr)
+- **Phone / WhatsApp:** `+967776797221`
+- **Telegram:** [@riv_m4](https://t.me/riv_m4)
+- **Instagram:** [riv.m4](https://instagram.com/riv.m4)
+- **Facebook:** [riv.m4](https://facebook.com/riv.m4)

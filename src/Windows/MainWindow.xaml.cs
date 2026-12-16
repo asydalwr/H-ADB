@@ -455,7 +455,7 @@ public partial class MainWindow : Window
 
     private void ShowAbout_Click(object sender, RoutedEventArgs e)
     {
-        var loc = LocalizationService.Instance;
-        MessageBox.Show(loc["AboutBody"], loc["MenuAbout"], MessageBoxButton.OK, MessageBoxImage.Information);
+        var dlg = new AboutWindow { Owner = this };
+        dlg.ShowDialog();
     }
 }

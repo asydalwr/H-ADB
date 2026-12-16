@@ -10,6 +10,8 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Version>1.0.0</Version>
     <Product>H-ADB</Product>
+    <Authors>asydalwr</Authors>
+    <Company>asydalwr</Company>
     <Description>H-ADB - Android Servicing &amp; Mirroring Utility (Offline-First, RTL/LTR, Android 17 Ready)</Description>
     <ApplicationIcon>assets\app.ico</ApplicationIcon>
   </PropertyGroup>

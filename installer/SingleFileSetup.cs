@@ -10,6 +10,7 @@ using Microsoft.Win32;
 
 [assembly: AssemblyTitle("H-ADB Setup")]
 [assembly: AssemblyProduct("H-ADB v1.0.0 Installer")]
+[assembly: AssemblyCompany("asydalwr (github.com/asydalwr)")]
 [assembly: AssemblyVersion("1.0.0.0")]
 [assembly: AssemblyFileVersion("1.0.0.0")]
 

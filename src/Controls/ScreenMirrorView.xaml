@@ -1,0 +1,140 @@
+<UserControl x:Class="H_ADB.Controls.ScreenMirrorView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:H_ADB.Controls"
+             xmlns:res="clr-namespace:H_ADB.Resources"
+             Background="{StaticResource BgWorkspaceBrush}">
+    <Grid Margin="14">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <StackPanel Grid.Row="0" Margin="0,0,0,10">
+            <TextBlock Text="{Binding [MirrorTitle], Source={x:Static res:LocalizationService.Instance}}" FontSize="17" FontWeight="Bold"/>
+            <TextBlock Text="{Binding [MirrorSubtitle], Source={x:Static res:LocalizationService.Instance}}"
+                       FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,2,0,0"/>
+        </StackPanel>
+
+        <!-- Action Toolbar -->
+        <WrapPanel Grid.Row="1" Margin="0,0,0,10">
+            <Button x:Name="BtnStart" Style="{StaticResource PrimaryButton}" Margin="0,0,6,6" Click="Start_Click"
+                    Content="{Binding [BtnStartMirror], Source={x:Static res:LocalizationService.Instance}}"/>
+            <Button x:Name="BtnStop" Style="{StaticResource DangerButton}" IsEnabled="False" Margin="0,0,6,6" Click="Stop_Click"
+                    Content="{Binding [BtnStopMirror], Source={x:Static res:LocalizationService.Instance}}"/>
+            <Button x:Name="BtnPopupToggle" Style="{StaticResource DarkButton}" Margin="0,0,6,6" Click="PopupToggle_Click"
+                    Content="{Binding [BtnPopOut], Source={x:Static res:LocalizationService.Instance}}"/>
+            <Button x:Name="BtnRecord" Style="{StaticResource DarkButton}" Margin="0,0,6,6" Click="Record_Click"
+                    Content="{Binding [BtnRecordMp4], Source={x:Static res:LocalizationService.Instance}}"/>
+            <Button x:Name="BtnScreenshot" Style="{StaticResource DarkButton}" Margin="0,0,0,6" Click="Screenshot_Click"
+                    Content="{Binding [BtnScreenshot], Source={x:Static res:LocalizationService.Instance}}"/>
+        </WrapPanel>
+
+        <!-- Main Body: Viewport + Settings Sidebar -->
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="300"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Left/Start: Mirror Viewport + Hardware Key Bar -->
+            <Grid Grid.Column="0" Margin="0,0,12,0">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <Border Grid.Row="0" Background="#0D0F12" BorderBrush="{StaticResource BorderBrushDark}" BorderThickness="1" CornerRadius="6">
+                    <Grid>
+                        <controls:MirrorHwndHost x:Name="EmbeddedViewportHost" Visibility="Collapsed"/>
+                        <Border x:Name="PlaceholderOverlay" Padding="24" VerticalAlignment="Center" HorizontalAlignment="Center">
+                            <TextBlock x:Name="LblPlaceholder" TextAlignment="Center" TextWrapping="Wrap" MaxWidth="420"
+                                       Foreground="{StaticResource TextSecondaryBrush}" FontSize="13.5"
+                                       Text="{Binding [MirrorPlaceholder], Source={x:Static res:LocalizationService.Instance}}"/>
+                        </Border>
+                    </Grid>
+                </Border>
+
+                <!-- Hardware Keys -->
+                <WrapPanel Grid.Row="1" Margin="0,8,0,0" HorizontalAlignment="Center">
+                    <Button Style="{StaticResource DarkButton}" Margin="3,2" Padding="10,5" Tag="4" Click="HwKey_Click"
+                            Content="{Binding [HwBack], Source={x:Static res:LocalizationService.Instance}}"/>
+                    <Button Style="{StaticResource DarkButton}" Margin="3,2" Padding="10,5" Tag="3" Click="HwKey_Click"
+                            Content="{Binding [HwHome], Source={x:Static res:LocalizationService.Instance}}"/>
+                    <Button Style="{StaticResource DarkButton}" Margin="3,2" Padding="10,5" Tag="187" Click="HwKey_Click"
+                            Content="{Binding [HwRecents], Source={x:Static res:LocalizationService.Instance}}"/>
+                    <Button Style="{StaticResource DarkButton}" Margin="3,2" Padding="10,5" Tag="26" Click="HwKey_Click"
+                            Content="{Binding [HwPower], Source={x:Static res:LocalizationService.Instance}}"/>
+                    <Button Style="{StaticResource DarkButton}" Margin="3,2" Padding="10,5" Tag="24" Click="HwKey_Click"
+                            Content="{Binding [HwVolUp], Source={x:Static res:LocalizationService.Instance}}"/>
+                    <Button Style="{StaticResource DarkButton}" Margin="3,2" Padding="10,5" Tag="25" Click="HwKey_Click"
+                            Content="{Binding [HwVolDown], Source={x:Static res:LocalizationService.Instance}}"/>
+                    <Button Style="{StaticResource DarkButton}" Margin="3,2" Padding="10,5" Tag="224" Click="HwKey_Click"
+                            Content="{Binding [HwWake], Source={x:Static res:LocalizationService.Instance}}"/>
+                </WrapPanel>
+            </Grid>
+
+            <!-- Right/End: Settings Card -->
+            <Border Grid.Column="1" Style="{StaticResource DarkCard}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <TextBlock Text="{Binding [MirrorSettingsTitle], Source={x:Static res:LocalizationService.Instance}}"
+                                   FontWeight="SemiBold" FontSize="14" Margin="0,0,0,10"/>
+
+                        <RadioButton x:Name="RbEmbedded" IsChecked="True" Margin="0,3"
+                                     Content="{Binding [ChkStartEmbedded], Source={x:Static res:LocalizationService.Instance}}"/>
+                        <RadioButton x:Name="RbFloating" Margin="0,3,0,10"
+                                     Content="{Binding [BtnPopOut], Source={x:Static res:LocalizationService.Instance}}"/>
+
+                        <TextBlock Text="{Binding [LblResolution], Source={x:Static res:LocalizationService.Instance}}"
+                                   Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="0,0,0,3"/>
+                        <ComboBox x:Name="CmbResolution" Style="{StaticResource DarkComboBox}" Margin="0,0,0,8" SelectedIndex="0">
+                            <ComboBoxItem Content="1280px (Balanced)" Tag="1280"/>
+                            <ComboBoxItem Content="1920px (Full HD)" Tag="1920"/>
+                            <ComboBoxItem Content="1024px (Fast)" Tag="1024"/>
+                            <ComboBoxItem Content="800px (Low Latency)" Tag="800"/>
+                            <ComboBoxItem Content="Native (Original)" Tag="0"/>
+                        </ComboBox>
+
+                        <TextBlock Text="{Binding [LblBitrate], Source={x:Static res:LocalizationService.Instance}}"
+                                   Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="0,0,0,3"/>
+                        <ComboBox x:Name="CmbBitrate" Style="{StaticResource DarkComboBox}" Margin="0,0,0,8" SelectedIndex="0">
+                            <ComboBoxItem Content="8 Mbps" Tag="8"/>
+                            <ComboBoxItem Content="12 Mbps" Tag="12"/>
+                            <ComboBoxItem Content="16 Mbps" Tag="16"/>
+                            <ComboBoxItem Content="4 Mbps" Tag="4"/>
+                        </ComboBox>
+
+                        <TextBlock Text="{Binding [LblFps], Source={x:Static res:LocalizationService.Instance}}"
+                                   Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="0,0,0,3"/>
+                        <ComboBox x:Name="CmbFps" Style="{StaticResource DarkComboBox}" Margin="0,0,0,10" SelectedIndex="0">
+                            <ComboBoxItem Content="60 FPS" Tag="60"/>
+                            <ComboBoxItem Content="30 FPS" Tag="30"/>
+                            <ComboBoxItem Content="90 FPS" Tag="90"/>
+                        </ComboBox>
+
+                        <CheckBox x:Name="ChkAudio" IsChecked="True" Margin="0,4"
+                                  Content="{Binding [ChkAudio], Source={x:Static res:LocalizationService.Instance}}"/>
+                        <CheckBox x:Name="ChkStayAwake" IsChecked="True" Margin="0,4"
+                                  Content="{Binding [ChkStayAwake], Source={x:Static res:LocalizationService.Instance}}"/>
+                        <CheckBox x:Name="ChkScreenOff" IsChecked="False" Margin="0,4"
+                                  Content="{Binding [ChkScreenOff], Source={x:Static res:LocalizationService.Instance}}"/>
+                        <CheckBox x:Name="ChkAlwaysOnTop" IsChecked="True" Margin="0,4" Checked="ChkAlwaysOnTop_Changed" Unchecked="ChkAlwaysOnTop_Changed"
+                                  Content="{Binding [ChkAlwaysOnTop], Source={x:Static res:LocalizationService.Instance}}"/>
+                        <CheckBox x:Name="ChkReadOnly" IsChecked="False" Margin="0,4,0,12"
+                                  Content="{Binding [ChkReadOnly], Source={x:Static res:LocalizationService.Instance}}"/>
+
+                        <Border Background="#121417" BorderBrush="#262B34" BorderThickness="1" CornerRadius="5" Padding="8">
+                            <StackPanel>
+                                <TextBlock x:Name="LblEngineStatus" FontSize="11.5" Foreground="{StaticResource SuccessGreenBrush}" Text="Engine: H-ADB Mirror Ready (scrcpy 5.1)"/>
+                                <TextBlock FontSize="11" Foreground="{StaticResource TextMutedBrush}" Text="Powered by open-source scrcpy (Apache-2.0)" Margin="0,2,0,0"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

@@ -1,0 +1,12 @@
+bin/
+obj/
+.vs/
+*.user
+*.suo
+publish/
+installer/bin/
+installer/obj/
+installer/payload/
+dist/*.exe
+*.log
+

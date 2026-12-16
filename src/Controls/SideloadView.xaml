@@ -1,0 +1,99 @@
+<UserControl x:Class="H_ADB.Controls.SideloadView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:res="clr-namespace:H_ADB.Resources"
+             Background="{StaticResource BgWorkspaceBrush}">
+    <Grid Margin="14">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0" Margin="0,0,0,10">
+            <TextBlock Text="{Binding [SideloadTitle], Source={x:Static res:LocalizationService.Instance}}" FontSize="17" FontWeight="Bold"/>
+            <TextBlock Text="{Binding [SideloadSubtitle], Source={x:Static res:LocalizationService.Instance}}"
+                       FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,2,0,0"/>
+        </StackPanel>
+
+        <!-- Device Mode Banner -->
+        <Border Grid.Row="1" Style="{StaticResource DarkCard}" Padding="10,8" Margin="0,0,0,10">
+            <DockPanel>
+                <Ellipse x:Name="ModeDot" Width="10" Height="10" Fill="#C0392B" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                    <Button x:Name="BtnRebootRecovery" Style="{StaticResource DarkButton}" Margin="6,0,0,0" Click="RebootRecovery_Click"
+                            Content="{Binding [BtnRebootRecovery], Source={x:Static res:LocalizationService.Instance}}"/>
+                    <Button x:Name="BtnTwrpSideload" Style="{StaticResource DarkButton}" Margin="6,0,0,0" Click="TwrpSideload_Click"
+                            Content="{Binding [BtnTwrpSideload], Source={x:Static res:LocalizationService.Instance}}"/>
+                    <Button x:Name="BtnWipeCache" Style="{StaticResource DarkButton}" Margin="6,0,0,0" Click="WipeCache_Click"
+                            Content="{Binding [BtnWipeCache], Source={x:Static res:LocalizationService.Instance}}"/>
+                </StackPanel>
+                <TextBlock x:Name="LblModeStatus" VerticalAlignment="Center" TextWrapping="Wrap" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"
+                           Text="NO DEVICE — Boot into TWRP -> Advanced -> ADB Sideload, or connect phone via USB."/>
+            </DockPanel>
+        </Border>
+
+        <!-- Queue Controls -->
+        <WrapPanel Grid.Row="2" Margin="0,0,0,8">
+            <Button x:Name="BtnAddZip" Style="{StaticResource PrimaryButton}" Margin="0,0,6,6" Click="AddZip_Click"
+                    Content="{Binding [BtnAddZip], Source={x:Static res:LocalizationService.Instance}}"/>
+            <Button x:Name="BtnRemoveZip" Style="{StaticResource DarkButton}" Margin="0,0,6,6" Click="RemoveZip_Click"
+                    Content="{Binding [BtnRemove], Source={x:Static res:LocalizationService.Instance}}"/>
+            <Button x:Name="BtnClearQueue" Style="{StaticResource DarkButton}" Margin="0,0,6,6" Click="ClearQueue_Click"
+                    Content="{Binding [BtnClear], Source={x:Static res:LocalizationService.Instance}}"/>
+            <Button x:Name="BtnStartSideload" Style="{StaticResource SuccessButton}" Margin="0,0,6,6" Click="StartSideload_Click"
+                    Content="{Binding [BtnStartSideload], Source={x:Static res:LocalizationService.Instance}}"/>
+            <Button x:Name="BtnCancel" Style="{StaticResource DangerButton}" IsEnabled="False" Margin="0,0,0,6" Click="Cancel_Click"
+                    Content="{Binding [BtnCancel], Source={x:Static res:LocalizationService.Instance}}"/>
+        </WrapPanel>
+
+        <!-- Drag-Drop Queue Grid -->
+        <DataGrid x:Name="QueueGrid" Grid.Row="3" Style="{StaticResource DarkDataGrid}" IsReadOnly="False"
+                  AllowDrop="True" Drop="QueueGrid_Drop" DragEnter="QueueGrid_DragEnter">
+            <DataGrid.Columns>
+                <DataGridCheckBoxColumn Width="48" Binding="{Binding IsSelected, UpdateSourceTrigger=PropertyChanged}">
+                    <DataGridCheckBoxColumn.Header>
+                        <TextBlock Text="{Binding [ColSelect], Source={x:Static res:LocalizationService.Instance}}"/>
+                    </DataGridCheckBoxColumn.Header>
+                </DataGridCheckBoxColumn>
+                <DataGridTextColumn Width="210" IsReadOnly="True" Binding="{Binding FileName}">
+                    <DataGridTextColumn.Header>
+                        <TextBlock Text="{Binding [ColFileName], Source={x:Static res:LocalizationService.Instance}}"/>
+                    </DataGridTextColumn.Header>
+                </DataGridTextColumn>
+                <DataGridTextColumn Width="220" IsReadOnly="True" Binding="{Binding PackageKind}">
+                    <DataGridTextColumn.Header>
+                        <TextBlock Text="{Binding [ColKind], Source={x:Static res:LocalizationService.Instance}}"/>
+                    </DataGridTextColumn.Header>
+                </DataGridTextColumn>
+                <DataGridTextColumn Width="85" IsReadOnly="True" Binding="{Binding FormattedSize}">
+                    <DataGridTextColumn.Header>
+                        <TextBlock Text="{Binding [ColSize], Source={x:Static res:LocalizationService.Instance}}"/>
+                    </DataGridTextColumn.Header>
+                </DataGridTextColumn>
+                <DataGridTextColumn Width="120" IsReadOnly="True" Binding="{Binding Status}">
+                    <DataGridTextColumn.Header>
+                        <TextBlock Text="{Binding [ColStatus], Source={x:Static res:LocalizationService.Instance}}"/>
+                    </DataGridTextColumn.Header>
+                </DataGridTextColumn>
+                <DataGridTextColumn Width="*" IsReadOnly="True" Binding="{Binding FilePath}">
+                    <DataGridTextColumn.Header>
+                        <TextBlock Text="{Binding [ColFilePath], Source={x:Static res:LocalizationService.Instance}}"/>
+                    </DataGridTextColumn.Header>
+                </DataGridTextColumn>
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <CheckBox x:Name="ChkAutoTwrp" Grid.Row="4" IsChecked="True" Margin="0,8,0,6"
+                  Content="{Binding [ChkAutoTwrp], Source={x:Static res:LocalizationService.Instance}}"/>
+
+        <StackPanel Grid.Row="5">
+            <ProgressBar x:Name="SideloadProgress" Style="{StaticResource DarkProgressBar}" Margin="0,0,0,4"/>
+            <TextBlock x:Name="LblProgressStatus" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"
+                       Text="{Binding [SideloadTip], Source={x:Static res:LocalizationService.Instance}}"/>
+        </StackPanel>
+    </Grid>
+</UserControl>

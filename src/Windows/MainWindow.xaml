@@ -1,0 +1,289 @@
+<Window x:Class="H_ADB.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:res="clr-namespace:H_ADB.Resources"
+        Title="{Binding [AppTitle], Source={x:Static res:LocalizationService.Instance}}"
+        Width="1180" Height="730" MinWidth="880" MinHeight="560"
+        WindowStyle="None" ResizeMode="CanResizeWithGrip"
+        WindowStartupLocation="Manual"
+        Background="{StaticResource BgDeepBrush}"
+        FlowDirection="{Binding FlowDirection, Source={x:Static res:LocalizationService.Instance}}"
+        FontFamily="{Binding FontFamilyName, Source={x:Static res:LocalizationService.Instance}}">
+    <Border BorderBrush="#2E333B" BorderThickness="1">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="38"/>   <!-- Custom Title Bar -->
+                <RowDefinition Height="Auto"/> <!-- Menu Strip -->
+                <RowDefinition Height="Auto"/> <!-- Telemetry Bar -->
+                <RowDefinition Height="*"/>    <!-- Sidebar + Workspace + Console -->
+            </Grid.RowDefinitions>
+
+            <!-- 1. Custom Title Bar -->
+            <Grid Grid.Row="0" Background="{StaticResource BgTitleBarBrush}" MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0">
+                    <Border Width="22" Height="22" CornerRadius="5" Background="#1D4ED8" Margin="0,0,8,0">
+                        <TextBlock Text="H" FontWeight="Bold" FontSize="13" Foreground="#F0F4F8"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <TextBlock Text="{Binding [AppTitle], Source={x:Static res:LocalizationService.Instance}}"
+                               FontWeight="SemiBold" FontSize="13" VerticalAlignment="Center"/>
+                    <Border Background="#12261C" BorderBrush="#10B981" BorderThickness="1" CornerRadius="4"
+                            Padding="7,2" Margin="12,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding [OfflinePrivacyBadge], Source={x:Static res:LocalizationService.Instance}}"
+                                   FontSize="10.5" Foreground="#6EE7B7" FontWeight="SemiBold"/>
+                    </Border>
+                </StackPanel>
+
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="6,0">
+                    <Button x:Name="BtnLangToggle" Style="{StaticResource PrimaryButton}" Padding="10,3" FontSize="11.5" Margin="0,0,10,0"
+                            Click="LangToggle_Click"
+                            Content="{Binding ToggleButtonText, Source={x:Static res:LocalizationService.Instance}}"/>
+                    <Button Style="{StaticResource DarkButton}" Width="34" Height="26" Padding="0" Margin="2,0" Click="Min_Click" Content="—"/>
+                    <Button x:Name="BtnMax" Style="{StaticResource DarkButton}" Width="34" Height="26" Padding="0" Margin="2,0" Click="Max_Click" Content="☐"/>
+                    <Button Style="{StaticResource DangerButton}" Width="34" Height="26" Padding="0" Margin="2,0" Click="Close_Click" Content="✕"/>
+                </StackPanel>
+            </Grid>
+
+            <!-- 2. Menu Strip -->
+            <Menu Grid.Row="1" Background="#181B22" Foreground="#F0F4F8" BorderBrush="#262B34" BorderThickness="0,1,0,1" Padding="6,2">
+                <Menu.Resources>
+                    <Style TargetType="MenuItem">
+                        <Setter Property="Foreground" Value="#F0F4F8"/>
+                        <Setter Property="Background" Value="#181B22"/>
+                        <Setter Property="Padding" Value="10,4"/>
+                    </Style>
+                </Menu.Resources>
+                <MenuItem Header="{Binding [MenuFile], Source={x:Static res:LocalizationService.Instance}}">
+                    <MenuItem Header="{Binding [MenuOpenPlatformTools], Source={x:Static res:LocalizationService.Instance}}" Click="OpenPlatformTools_Click"/>
+                    <MenuItem Header="{Binding [MenuExportLog], Source={x:Static res:LocalizationService.Instance}}" Click="ExportLog_Click"/>
+                    <Separator/>
+                    <MenuItem Header="{Binding [MenuExit], Source={x:Static res:LocalizationService.Instance}}" Click="Close_Click"/>
+                </MenuItem>
+                <MenuItem Header="{Binding [MenuDevice], Source={x:Static res:LocalizationService.Instance}}">
+                    <MenuItem x:Name="MenuSelectDevice" Header="{Binding [MenuSelectDevice], Source={x:Static res:LocalizationService.Instance}}"/>
+                    <MenuItem Header="{Binding [MenuRefreshTelemetry], Source={x:Static res:LocalizationService.Instance}}" Click="RefreshTelemetry_Click"/>
+                    <Separator/>
+                    <MenuItem Header="{Binding [MenuWirelessConnect], Source={x:Static res:LocalizationService.Instance}}" Click="WirelessConnect_Click"/>
+                    <MenuItem Header="{Binding [MenuDisconnectWireless], Source={x:Static res:LocalizationService.Instance}}" Click="DisconnectWireless_Click"/>
+                    <Separator/>
+                    <MenuItem Header="{Binding [MenuReboot], Source={x:Static res:LocalizationService.Instance}}">
+                        <MenuItem Header="{Binding [RebootNormal], Source={x:Static res:LocalizationService.Instance}}" Tag="" Click="RebootMenu_Click"/>
+                        <MenuItem Header="{Binding [RebootRecovery], Source={x:Static res:LocalizationService.Instance}}" Tag="recovery" Click="RebootMenu_Click"/>
+                        <MenuItem Header="{Binding [RebootBootloader], Source={x:Static res:LocalizationService.Instance}}" Tag="bootloader" Click="RebootMenu_Click"/>
+                        <MenuItem Header="{Binding [RebootDownload], Source={x:Static res:LocalizationService.Instance}}" Tag="download" Click="RebootMenu_Click"/>
+                        <MenuItem Header="{Binding [RebootEdl], Source={x:Static res:LocalizationService.Instance}}" Tag="edl" Click="RebootMenu_Click"/>
+                    </MenuItem>
+                </MenuItem>
+                <MenuItem Header="{Binding [MenuTools], Source={x:Static res:LocalizationService.Instance}}">
+                    <MenuItem Header="{Binding [MenuOpenShell], Source={x:Static res:LocalizationService.Instance}}" Click="OpenShell_Click"/>
+                    <MenuItem Header="{Binding [MenuCaptureScreenshot], Source={x:Static res:LocalizationService.Instance}}" Click="CaptureScreenshot_Click"/>
+                </MenuItem>
+                <MenuItem Header="{Binding [MenuAdbCommands], Source={x:Static res:LocalizationService.Instance}}">
+                    <MenuItem Header="{Binding [MenuStartServer], Source={x:Static res:LocalizationService.Instance}}" Click="StartServer_Click"/>
+                    <MenuItem Header="{Binding [MenuKillServer], Source={x:Static res:LocalizationService.Instance}}" Click="KillServer_Click"/>
+                    <MenuItem Header="{Binding [MenuRestartServer], Source={x:Static res:LocalizationService.Instance}}" Click="RestartServer_Click"/>
+                    <Separator/>
+                    <MenuItem Header="{Binding [MenuListDevices], Source={x:Static res:LocalizationService.Instance}}" Click="ListDevices_Click"/>
+                    <MenuItem Header="{Binding [MenuShowAdbVersion], Source={x:Static res:LocalizationService.Instance}}" Click="ShowAdbVersion_Click"/>
+                </MenuItem>
+                <MenuItem Header="{Binding [MenuHelp], Source={x:Static res:LocalizationService.Instance}}">
+                    <MenuItem Header="{Binding [MenuTroubleshoot], Source={x:Static res:LocalizationService.Instance}}" Click="ShowTroubleshoot_Click"/>
+                    <MenuItem Header="{Binding [MenuAbout], Source={x:Static res:LocalizationService.Instance}}" Click="ShowAbout_Click"/>
+                </MenuItem>
+            </Menu>
+
+            <!-- 3. Telemetry Bar -->
+            <Border Grid.Row="2" Background="#161920" BorderBrush="#262B34" BorderThickness="0,0,0,1" Padding="12,8">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,12,0">
+                        <Ellipse x:Name="StatusDot" Width="10" Height="10" Fill="#C0392B" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        <Border x:Name="ConnBadge" Background="#2E191C" BorderBrush="#7B241C" BorderThickness="1" CornerRadius="4" Padding="8,2">
+                            <TextBlock x:Name="LblConnState" FontSize="11.5" FontWeight="Bold" Foreground="#FCA5A5"
+                                       Text="{Binding [StateDisconnected], Source={x:Static res:LocalizationService.Instance}}"/>
+                        </Border>
+                    </StackPanel>
+
+                    <TextBlock x:Name="LblTelemetry" Grid.Column="1" VerticalAlignment="Center" FontSize="12.5"
+                               Foreground="{StaticResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis"
+                               Text="{Binding [TelemetryNoDevice], Source={x:Static res:LocalizationService.Instance}}"/>
+
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button Style="{StaticResource DarkButton}" Padding="10,4" Margin="6,0,0,0" Click="RefreshTelemetry_Click"
+                                Content="{Binding [BtnRefresh], Source={x:Static res:LocalizationService.Instance}}"/>
+                        <Button x:Name="BtnReboot" Style="{StaticResource DarkButton}" Padding="10,4" Margin="6,0,0,0" Click="BtnReboot_Click"
+                                Content="{Binding [BtnReboot], Source={x:Static res:LocalizationService.Instance}}">
+                            <Button.ContextMenu>
+                                <ContextMenu x:Name="RebootContextMenu" Background="#1E2126" Foreground="#F0F4F8" BorderBrush="#353B45">
+                                    <MenuItem Header="{Binding [RebootNormal], Source={x:Static res:LocalizationService.Instance}}" Tag="" Click="RebootMenu_Click"/>
+                                    <MenuItem Header="{Binding [RebootRecovery], Source={x:Static res:LocalizationService.Instance}}" Tag="recovery" Click="RebootMenu_Click"/>
+                                    <MenuItem Header="{Binding [RebootBootloader], Source={x:Static res:LocalizationService.Instance}}" Tag="bootloader" Click="RebootMenu_Click"/>
+                                    <MenuItem Header="{Binding [RebootDownload], Source={x:Static res:LocalizationService.Instance}}" Tag="download" Click="RebootMenu_Click"/>
+                                    <MenuItem Header="{Binding [RebootEdl], Source={x:Static res:LocalizationService.Instance}}" Tag="edl" Click="RebootMenu_Click"/>
+                                </ContextMenu>
+                            </Button.ContextMenu>
+                        </Button>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- 4. Main Content Area (Sidebar + Workspace + Console) -->
+            <Grid Grid.Row="3">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="215"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Left/Start Navigation Sidebar -->
+                <Border Grid.Column="0" Background="{StaticResource BgSidebarBrush}" BorderBrush="#262B34" BorderThickness="0,0,1,0">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <StackPanel Grid.Row="0" Margin="8,10">
+                            <Button x:Name="NavBtn0" Tag="0" Click="NavBtn_Click" HorizontalContentAlignment="Stretch" Style="{StaticResource PrimaryButton}" Margin="0,0,0,6" Padding="10,9">
+                                <StackPanel Orientation="Horizontal">
+                                    <Path Data="M4,4 H10 V10 H4 Z M12,4 H18 V10 H12 Z M4,12 H10 V18 H4 Z M12,12 H18 V18 H12 Z" Fill="#F0F4F8" Width="16" Height="16" Stretch="Uniform" Margin="0,0,10,0"/>
+                                    <TextBlock Text="{Binding [NavAppManager], Source={x:Static res:LocalizationService.Instance}}" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+                            <Button x:Name="NavBtn1" Tag="1" Click="NavBtn_Click" HorizontalContentAlignment="Stretch" Style="{StaticResource DarkButton}" Margin="0,0,0,6" Padding="10,9">
+                                <StackPanel Orientation="Horizontal">
+                                    <Path Data="M4,4 H16 L20,8 V18 H4 Z M8,4 V9 H14 V4" Fill="#A6B0BE" Width="16" Height="16" Stretch="Uniform" Margin="0,0,10,0"/>
+                                    <TextBlock Text="{Binding [NavDataBackup], Source={x:Static res:LocalizationService.Instance}}" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+                            <Button x:Name="NavBtn2" Tag="2" Click="NavBtn_Click" HorizontalContentAlignment="Stretch" Style="{StaticResource DarkButton}" Margin="0,0,0,6" Padding="10,9">
+                                <StackPanel Orientation="Horizontal">
+                                    <Path Data="M12,4 A4,4 0 1,1 11.99,4 Z M4,19 C4,15 8,14 12,14 C16,14 20,15 20,19 Z" Fill="#A6B0BE" Width="16" Height="16" Stretch="Uniform" Margin="0,0,10,0"/>
+                                    <TextBlock Text="{Binding [NavContactsBackup], Source={x:Static res:LocalizationService.Instance}}" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+                            <Button x:Name="NavBtn3" Tag="3" Click="NavBtn_Click" HorizontalContentAlignment="Stretch" Style="{StaticResource DarkButton}" Margin="0,0,0,6" Padding="10,9">
+                                <StackPanel Orientation="Horizontal">
+                                    <!-- Directional arrow icon mirrored in RTL -->
+                                    <Path Data="M4,8 H16 L13,5 M16,8 L13,11 M20,15 H8 L11,12 M8,15 L11,18" Stroke="#A6B0BE" StrokeThickness="2" Width="16" Height="16" Stretch="Uniform" Margin="0,0,10,0" RenderTransformOrigin="0.5,0.5">
+                                        <Path.RenderTransform>
+                                            <ScaleTransform ScaleX="{Binding DirectionalScaleX, Source={x:Static res:LocalizationService.Instance}}"/>
+                                        </Path.RenderTransform>
+                                    </Path>
+                                    <TextBlock Text="{Binding [NavPhoneTransfer], Source={x:Static res:LocalizationService.Instance}}" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+                            <Button x:Name="NavBtn4" Tag="4" Click="NavBtn_Click" HorizontalContentAlignment="Stretch" Style="{StaticResource DarkButton}" Margin="0,0,0,6" Padding="10,9">
+                                <StackPanel Orientation="Horizontal">
+                                    <Path Data="M12,2 L20,6 V12 C20,17 16,20 12,22 C8,20 4,17 4,12 V6 Z" Fill="#A6B0BE" Width="16" Height="16" Stretch="Uniform" Margin="0,0,10,0"/>
+                                    <TextBlock Text="{Binding [NavAdwareScanner], Source={x:Static res:LocalizationService.Instance}}" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+                            <Button x:Name="NavBtn5" Tag="5" Click="NavBtn_Click" HorizontalContentAlignment="Stretch" Style="{StaticResource DarkButton}" Margin="0,0,0,6" Padding="10,9">
+                                <StackPanel Orientation="Horizontal">
+                                    <Path Data="M13,2 L4,14 H11 L10,22 L20,10 H13 Z" Fill="#A6B0BE" Width="16" Height="16" Stretch="Uniform" Margin="0,0,10,0"/>
+                                    <TextBlock Text="{Binding [NavSideload], Source={x:Static res:LocalizationService.Instance}}" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+                            <Button x:Name="NavBtn6" Tag="6" Click="NavBtn_Click" HorizontalContentAlignment="Stretch" Style="{StaticResource DarkButton}" Margin="0,0,0,6" Padding="10,9">
+                                <StackPanel Orientation="Horizontal">
+                                    <Path Data="M7,2 H17 A2,2 0 0,1 19,4 V20 A2,2 0 0,1 17,22 H7 A2,2 0 0,1 5,20 V4 A2,2 0 0,1 7,2 Z M10,19 H14" Stroke="#A6B0BE" StrokeThickness="1.8" Width="16" Height="16" Stretch="Uniform" Margin="0,0,10,0"/>
+                                    <TextBlock Text="{Binding [NavScreenMirror], Source={x:Static res:LocalizationService.Instance}}" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+                            <Button x:Name="NavBtn7" Tag="7" Click="NavBtn_Click" HorizontalContentAlignment="Stretch" Style="{StaticResource DarkButton}" Margin="0,0,0,6" Padding="10,9">
+                                <StackPanel Orientation="Horizontal">
+                                    <Path Data="M3,12 H7 L10,5 L14,19 L17,12 H21" Stroke="#A6B0BE" StrokeThickness="1.9" Width="16" Height="16" Stretch="Uniform" Margin="0,0,10,0"/>
+                                    <TextBlock Text="{Binding [NavDeviceToolbox], Source={x:Static res:LocalizationService.Instance}}" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+
+                        <!-- Footer ADB Status -->
+                        <Border Grid.Row="1" BorderBrush="#262B34" BorderThickness="0,1,0,0" Padding="10,8" Background="#12151B">
+                            <StackPanel>
+                                <TextBlock x:Name="LblAdbStatus" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}"
+                                           Text="{Binding [AdbChecking], Source={x:Static res:LocalizationService.Instance}}"/>
+                                <TextBlock Text="{Binding [VersionBadge], Source={x:Static res:LocalizationService.Instance}}"
+                                           FontSize="10.5" Foreground="{StaticResource TextMutedBrush}" Margin="0,2,0,0"/>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                </Border>
+
+                <!-- Workspace + Resizable Console -->
+                <Grid Grid.Column="1">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*" MinHeight="260"/>
+                        <RowDefinition Height="4"/>
+                        <RowDefinition Height="170" MinHeight="100"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- Active View Host -->
+                    <ContentControl x:Name="WorkspaceHost" Grid.Row="0"/>
+
+                    <GridSplitter Grid.Row="1" Height="4" HorizontalAlignment="Stretch" Background="#262B34" Cursor="SizeNS"/>
+
+                    <!-- ADB Terminal Console & Logs -->
+                    <Grid Grid.Row="2" Background="{StaticResource BgConsoleBrush}">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="32"/>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="30"/>
+                        </Grid.RowDefinitions>
+
+                        <Border Grid.Row="0" Background="#181C24" BorderBrush="#262B34" BorderThickness="0,0,0,1" Padding="10,0">
+                            <DockPanel>
+                                <TextBlock Text="{Binding [ConsoleHeader], Source={x:Static res:LocalizationService.Instance}}"
+                                           VerticalAlignment="Center" FontWeight="SemiBold" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                    <Button Style="{StaticResource DarkButton}" Padding="8,2" FontSize="11" Margin="0,0,6,0" Click="ClearLog_Click"
+                                            Content="{Binding [BtnClearLog], Source={x:Static res:LocalizationService.Instance}}"/>
+                                    <Button Style="{StaticResource DarkButton}" Padding="8,2" FontSize="11" Click="ExportLog_Click"
+                                            Content="{Binding [BtnExportLog], Source={x:Static res:LocalizationService.Instance}}"/>
+                                </StackPanel>
+                            </DockPanel>
+                        </Border>
+
+                        <RichTextBox x:Name="RtbConsole" Grid.Row="1" IsReadOnly="True" VerticalScrollBarVisibility="Auto"
+                                     Background="{StaticResource BgConsoleBrush}" Foreground="#D0D5DD" BorderThickness="0"
+                                     FontFamily="Consolas" FontSize="11.5" Padding="8,4" FlowDirection="LeftToRight">
+                            <FlowDocument PagePadding="0"/>
+                        </RichTextBox>
+
+                        <!-- Interactive ADB Command Bar -->
+                        <Border Grid.Row="2" Background="#141820" BorderBrush="#262B34" BorderThickness="0,1,0,0" Padding="8,2" FlowDirection="LeftToRight">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" Text="adb >" FontFamily="Consolas" FontWeight="Bold" Foreground="#60A5FA" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                <Grid Grid.Column="1">
+                                    <TextBox x:Name="TxtCmdInput" Background="Transparent" Foreground="#F0F4F8" CaretBrush="#F0F4F8" BorderThickness="0"
+                                             FontFamily="Consolas" FontSize="12" VerticalContentAlignment="Center"
+                                             KeyDown="TxtCmdInput_KeyDown" TextChanged="TxtCmdInput_TextChanged"/>
+                                    <TextBlock x:Name="LblCmdPlaceholder" IsHitTestVisible="False" VerticalAlignment="Center" Margin="2,0"
+                                               Foreground="{StaticResource TextMutedBrush}" FontSize="11.5"
+                                               Text="{Binding [CmdPlaceholder], Source={x:Static res:LocalizationService.Instance}}"/>
+                                </Grid>
+                                <Button Grid.Column="2" Style="{StaticResource PrimaryButton}" Padding="10,2" FontSize="11" Click="RunCmd_Click"
+                                        Content="{Binding [CmdRun], Source={x:Static res:LocalizationService.Instance}}"/>
+                            </Grid>
+                        </Border>
+                    </Grid>
+                </Grid>
+            </Grid>
+        </Grid>
+    </Border>
+</Window>

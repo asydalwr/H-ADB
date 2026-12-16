@@ -1,0 +1,64 @@
+<Window x:Class="H_ADB.Windows.WirelessConnectWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:res="clr-namespace:H_ADB.Resources"
+        Title="{Binding [WirelessTitle], Source={x:Static res:LocalizationService.Instance}}"
+        Width="490" Height="390" ResizeMode="NoResize" WindowStartupLocation="CenterOwner"
+        Background="#181A1F"
+        FlowDirection="{Binding FlowDirection, Source={x:Static res:LocalizationService.Instance}}">
+    <StackPanel Margin="18">
+        <TextBlock Text="{Binding [WirelessTitle], Source={x:Static res:LocalizationService.Instance}}"
+                   FontSize="16" FontWeight="Bold" Margin="0,0,0,6"/>
+        <TextBlock Text="{Binding [WirelessDesc], Source={x:Static res:LocalizationService.Instance}}"
+                   FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,0,0,14"/>
+
+        <!-- Android 11-17 Pairing Card -->
+        <Border Style="{StaticResource DarkCard}" Padding="12" Margin="0,0,0,12">
+            <StackPanel>
+                <TextBlock Text="{Binding [WirelessPairHeader], Source={x:Static res:LocalizationService.Instance}}"
+                           FontWeight="SemiBold" Foreground="{StaticResource AccentAmberBrush}" Margin="0,0,0,8"/>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="120"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0" Margin="0,0,8,0">
+                        <TextBlock Text="{Binding [WirelessPairAddr], Source={x:Static res:LocalizationService.Instance}}" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,3"/>
+                        <TextBox x:Name="TxtPairAddr" Style="{StaticResource DarkTextBox}" Text="192.168.1.100:37123"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Margin="0,0,8,0">
+                        <TextBlock Text="{Binding [WirelessPairCode], Source={x:Static res:LocalizationService.Instance}}" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,3"/>
+                        <TextBox x:Name="TxtPairCode" Style="{StaticResource DarkTextBox}" MaxLength="6"/>
+                    </StackPanel>
+                    <Button x:Name="BtnPair" Grid.Column="2" Style="{StaticResource DarkButton}" VerticalAlignment="Bottom" Click="Pair_Click"
+                            Content="{Binding [BtnPair], Source={x:Static res:LocalizationService.Instance}}"/>
+                </Grid>
+            </StackPanel>
+        </Border>
+
+        <!-- TCP/IP Connect Card -->
+        <Border Style="{StaticResource DarkCard}" Padding="12" Margin="0,0,0,12">
+            <StackPanel>
+                <TextBlock Text="{Binding [WirelessConnectHeader], Source={x:Static res:LocalizationService.Instance}}"
+                           FontWeight="SemiBold" Foreground="{StaticResource AccentBlueBrush}" Margin="0,0,0,8"/>
+                <TextBlock Text="{Binding [WirelessConnectAddr], Source={x:Static res:LocalizationService.Instance}}" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,3"/>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBox x:Name="TxtConnectAddr" Grid.Column="0" Style="{StaticResource DarkTextBox}" Text="192.168.1.100:5555" Margin="0,0,8,0"/>
+                    <Button x:Name="BtnConnect" Grid.Column="1" Style="{StaticResource PrimaryButton}" Click="Connect_Click"
+                            Content="{Binding [BtnConnect], Source={x:Static res:LocalizationService.Instance}}"/>
+                </Grid>
+            </StackPanel>
+        </Border>
+
+        <DockPanel>
+            <TextBlock x:Name="LblStatus" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" TextWrapping="Wrap"/>
+            <Button DockPanel.Dock="Right" Style="{StaticResource DarkButton}" HorizontalAlignment="Right" Click="Close_Click"
+                    Content="{Binding [BtnClose], Source={x:Static res:LocalizationService.Instance}}"/>
+        </DockPanel>
+    </StackPanel>
+</Window>

@@ -1,0 +1,76 @@
+<UserControl x:Class="H_ADB.Controls.AdwareScannerView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:res="clr-namespace:H_ADB.Resources"
+             Background="{StaticResource BgWorkspaceBrush}">
+    <Grid Margin="14">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0" Margin="0,0,0,10">
+            <TextBlock Text="{Binding [AdwareTitle], Source={x:Static res:LocalizationService.Instance}}" FontSize="17" FontWeight="Bold"/>
+            <TextBlock Text="{Binding [AdwareSubtitle], Source={x:Static res:LocalizationService.Instance}}"
+                       FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,2,0,0"/>
+        </StackPanel>
+
+        <WrapPanel Grid.Row="1" Margin="0,0,0,8">
+            <Button x:Name="BtnScan" Style="{StaticResource PrimaryButton}" Margin="0,0,8,6" Click="Scan_Click"
+                    Content="{Binding [BtnScanDevice], Source={x:Static res:LocalizationService.Instance}}"/>
+            <Button x:Name="BtnRemoveSelected" Style="{StaticResource DangerButton}" Margin="0,0,8,6" Click="RemoveSelected_Click"
+                    Content="{Binding [BtnRemoveSelectedThreats], Source={x:Static res:LocalizationService.Instance}}"/>
+            <Button x:Name="BtnCleanHighRisk" Style="{StaticResource DangerButton}" Margin="0,0,8,6" Click="CleanHighRisk_Click"
+                    Content="{Binding [BtnCleanHighRisk], Source={x:Static res:LocalizationService.Instance}}"/>
+            <Button x:Name="BtnCancel" Style="{StaticResource DarkButton}" IsEnabled="False" Margin="0,0,0,6" Click="Cancel_Click"
+                    Content="{Binding [BtnCancel], Source={x:Static res:LocalizationService.Instance}}"/>
+        </WrapPanel>
+
+        <StackPanel Grid.Row="2" Margin="0,0,0,8">
+            <ProgressBar x:Name="ScanProgress" Style="{StaticResource DarkProgressBar}" Margin="0,0,0,4"/>
+            <TextBlock x:Name="LblScanStatus" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"
+                       Text="{Binding [AdwareIdleHint], Source={x:Static res:LocalizationService.Instance}}"/>
+        </StackPanel>
+
+        <DataGrid x:Name="ThreatsGrid" Grid.Row="3" Style="{StaticResource DarkDataGrid}" IsReadOnly="False">
+            <DataGrid.Columns>
+                <DataGridCheckBoxColumn Width="48" Binding="{Binding IsSelected, UpdateSourceTrigger=PropertyChanged}">
+                    <DataGridCheckBoxColumn.Header>
+                        <TextBlock Text="{Binding [ColSelect], Source={x:Static res:LocalizationService.Instance}}"/>
+                    </DataGridCheckBoxColumn.Header>
+                </DataGridCheckBoxColumn>
+                <DataGridTextColumn Width="90" IsReadOnly="True" Binding="{Binding RiskLevelDisplay}">
+                    <DataGridTextColumn.Header>
+                        <TextBlock Text="{Binding [ColRisk], Source={x:Static res:LocalizationService.Instance}}"/>
+                    </DataGridTextColumn.Header>
+                </DataGridTextColumn>
+                <DataGridTextColumn Width="210" IsReadOnly="True" Binding="{Binding PackageName}">
+                    <DataGridTextColumn.Header>
+                        <TextBlock Text="{Binding [ColPackage], Source={x:Static res:LocalizationService.Instance}}"/>
+                    </DataGridTextColumn.Header>
+                </DataGridTextColumn>
+                <DataGridTextColumn Width="290" IsReadOnly="True" Binding="{Binding IndicatorsDisplay}">
+                    <DataGridTextColumn.Header>
+                        <TextBlock Text="{Binding [ColIndicators], Source={x:Static res:LocalizationService.Instance}}"/>
+                    </DataGridTextColumn.Header>
+                </DataGridTextColumn>
+                <DataGridTextColumn Width="190" IsReadOnly="True" Binding="{Binding DeviceAdminDisplay}">
+                    <DataGridTextColumn.Header>
+                        <TextBlock Text="{Binding [ColAdmin], Source={x:Static res:LocalizationService.Instance}}"/>
+                    </DataGridTextColumn.Header>
+                </DataGridTextColumn>
+                <DataGridTextColumn Width="*" IsReadOnly="True" Binding="{Binding InstallPath}">
+                    <DataGridTextColumn.Header>
+                        <TextBlock Text="{Binding [ColPath], Source={x:Static res:LocalizationService.Instance}}"/>
+                    </DataGridTextColumn.Header>
+                </DataGridTextColumn>
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <TextBlock x:Name="LblSummary" Grid.Row="4" Margin="0,8,0,0" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"
+                   Text="Threats Found: 0  |  Critical: 0  |  High: 0  |  Medium: 0  |  Selected: 0"/>
+    </Grid>
+</UserControl>

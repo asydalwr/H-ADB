@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:res="clr-namespace:H_ADB.Resources"
         Title="{Binding [WirelessTitle], Source={x:Static res:LocalizationService.Instance}}"
-        Width="490" Height="390" ResizeMode="NoResize" WindowStartupLocation="CenterOwner"
+        Width="540" SizeToContent="Height" MinHeight="380" ResizeMode="NoResize" WindowStartupLocation="CenterOwner"
         Background="#181A1F"
         FlowDirection="{Binding FlowDirection, Source={x:Static res:LocalizationService.Instance}}">
     <StackPanel Margin="18">

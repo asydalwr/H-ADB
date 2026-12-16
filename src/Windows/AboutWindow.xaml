@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:res="clr-namespace:H_ADB.Resources"
         Title="{Binding [MenuAbout], Source={x:Static res:LocalizationService.Instance}}"
-        Width="520" Height="450" ResizeMode="NoResize" WindowStartupLocation="CenterOwner"
+        Width="540" SizeToContent="Height" MinHeight="430" MaxHeight="640" ResizeMode="NoResize" WindowStartupLocation="CenterOwner"
         Background="#141820"
         FlowDirection="{Binding FlowDirection, Source={x:Static res:LocalizationService.Instance}}">
     <Grid Margin="20">
@@ -19,7 +19,7 @@
                 <TextBlock Text="H" FontSize="22" FontWeight="Bold" Foreground="#F0F4F8" HorizontalAlignment="Center" VerticalAlignment="Center"/>
             </Border>
             <StackPanel VerticalAlignment="Center">
-                <TextBlock Text="H-ADB v1.0.0" FontSize="18" FontWeight="Bold"/>
+                <TextBlock Text="H-ADB v1.1.0" FontSize="18" FontWeight="Bold"/>
                 <TextBlock Text="{Binding [SplashSubtitle], Source={x:Static res:LocalizationService.Instance}}"
                            FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"/>
             </StackPanel>

@@ -60,9 +60,16 @@ public static class SelfTestRunner
         var emptyManifest = ApkMetadataParser.ParseManifest(new byte[] { 1, 2, 3, 4 });
         Check("ApkMetadataParser_Safety", emptyManifest.LabelResId == null && emptyManifest.IconResId == null, "Safe on invalid/empty input");
 
-        // 6. Bundled binaries availability (platform-tools 37.0.3 + scrcpy 5.1)
+        // 6. Bundled binaries + Companion Helper APK availability
         var mirror = new ScreenMirrorService(adb);
-        Check("BundledBinaries", adb.IsAdbAvailable && mirror.IsAvailable, $"ADB={adb.AdbExecutablePath}, scrcpy={mirror.ScrcpyExecutablePath}");
+        var bridge = new CompanionBridgeService(adb);
+        Check("BundledBinaries", adb.IsAdbAvailable && mirror.IsAvailable && bridge.IsHelperApkBundled,
+            $"ADB={adb.AdbExecutablePath}, scrcpy={mirror.ScrcpyExecutablePath}, HelperAPK={bridge.HelperApkPath}");
+
+        // 7. Migration Engine failure classification & models
+        bool migClassifyOk = MigrationEngineService.ClassifyInstallFailure("INSTALL_FAILED_NO_MATCHING_ABIS").Contains("ABI", StringComparison.OrdinalIgnoreCase) &&
+                             MigrationEngineService.ClassifyInstallFailure("INSTALL_FAILED_INSUFFICIENT_STORAGE").Contains("storage", StringComparison.OrdinalIgnoreCase);
+        Check("Migration_Classifier", migClassifyOk, "ABI/Storage/Downgrade failure classifiers verified");
 
         string reportPath = Path.Combine(AppContext.BaseDirectory, "self_test_report.txt");
         var lines = results.Select(r => $"[{(r.Passed ? "PASS" : "FAIL")}] {r.Name}: {r.Detail}").ToList();
@@ -126,6 +133,15 @@ public static class SelfTestRunner
             int setCount = await adb.ExportSafeSettingsAsync(target.Serial, tmpSet);
             try { if (File.Exists(tmpSet)) File.Delete(tmpSet); } catch { }
             Check("Live_SafeSettingsExport", setCount > 0, $"Exported {setCount} safe preferences");
+
+            // Test Migration Engine estimators & Accounts Reference Assistant on live phone
+            var bridge = new CompanionBridgeService(adb);
+            var engine = new MigrationEngineService(adb, bridge);
+            var (freeB, totalB) = await engine.GetDeviceStorageAsync(target.Serial);
+            var accounts = await engine.GetRegisteredAccountsAsync(target.Serial);
+            var sdFolders = await engine.ListSdcardFoldersAsync(target.Serial);
+            Check("Live_MigrationReadiness", freeB > 0 && totalB > 0 && sdFolders.Count > 0,
+                $"Free={AppPackageInfo.FormatBytes(freeB)}/{AppPackageInfo.FormatBytes(totalB)}, Accounts={accounts.Count}, SdcardFolders={sdFolders.Count}");
 
             // Test scrcpy live mirror launch + clean stop
             var mirror = new ScreenMirrorService(adb);

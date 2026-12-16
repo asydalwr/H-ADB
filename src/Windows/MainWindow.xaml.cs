@@ -50,7 +50,7 @@ public partial class MainWindow : Window
         _appManagerView = new AppManagerView(_adbService, _iconService);
         _dataBackupView = new DataBackupView(_adbService);
         _contactsBackupView = new ContactsBackupView(_adbService);
-        _phoneTransferView = new PhoneTransferView(_adbService);
+        _phoneTransferView = new PhoneTransferView(_adbService, _iconService);
         _adwareScannerView = new AdwareScannerView(_adbService);
         _sideloadView = new SideloadView(_adbService);
         _screenMirrorView = new ScreenMirrorView(_adbService);
@@ -87,7 +87,7 @@ public partial class MainWindow : Window
 
     private void MainWindow_Loaded(object sender, RoutedEventArgs e)
     {
-        _adbService.LogMessage("H-ADB v1.0.0 — Android Servicing & Mirroring Utility initialized (100% Local / Offline-First).");
+        _adbService.LogMessage("H-ADB v1.1.0 — Android Servicing & Mirroring Utility initialized (100% Local / Offline-First).");
         if (_adbService.IsAdbAvailable)
             _adbService.LogMessage($"[OK] ADB servicing engine ready ({_adbService.AdbExecutablePath}).");
         else

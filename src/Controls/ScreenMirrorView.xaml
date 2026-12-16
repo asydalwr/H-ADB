@@ -36,7 +36,7 @@
         <Grid Grid.Row="2">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="300"/>
+                <ColumnDefinition Width="275"/>
             </Grid.ColumnDefinitions>
 
             <!-- Left/Start: Mirror Viewport + Hardware Key Bar -->
@@ -46,7 +46,7 @@
                     <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
 
-                <Border Grid.Row="0" Background="#0D0F12" BorderBrush="{StaticResource BorderBrushDark}" BorderThickness="1" CornerRadius="6">
+                <Border Grid.Row="0" Background="#000000" BorderBrush="{StaticResource BorderBrushDark}" BorderThickness="1" CornerRadius="6">
                     <Grid>
                         <controls:MirrorHwndHost x:Name="EmbeddedViewportHost" Visibility="Collapsed"/>
                         <Border x:Name="PlaceholderOverlay" Padding="24" VerticalAlignment="Center" HorizontalAlignment="Center">

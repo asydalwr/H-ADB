@@ -21,19 +21,25 @@
 
         <!-- Device Mode Banner -->
         <Border Grid.Row="1" Style="{StaticResource DarkCard}" Padding="10,8" Margin="0,0,0,10">
-            <DockPanel>
-                <Ellipse x:Name="ModeDot" Width="10" Height="10" Fill="#C0392B" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                    <Button x:Name="BtnRebootRecovery" Style="{StaticResource DarkButton}" Margin="6,0,0,0" Click="RebootRecovery_Click"
-                            Content="{Binding [BtnRebootRecovery], Source={x:Static res:LocalizationService.Instance}}"/>
-                    <Button x:Name="BtnTwrpSideload" Style="{StaticResource DarkButton}" Margin="6,0,0,0" Click="TwrpSideload_Click"
-                            Content="{Binding [BtnTwrpSideload], Source={x:Static res:LocalizationService.Instance}}"/>
-                    <Button x:Name="BtnWipeCache" Style="{StaticResource DarkButton}" Margin="6,0,0,0" Click="WipeCache_Click"
-                            Content="{Binding [BtnWipeCache], Source={x:Static res:LocalizationService.Instance}}"/>
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,10,0">
+                    <Ellipse x:Name="ModeDot" Width="10" Height="10" Fill="#C0392B" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                    <TextBlock x:Name="LblModeStatus" VerticalAlignment="Center" TextWrapping="Wrap" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"
+                               Text="NO DEVICE — Boot into TWRP -> Advanced -> ADB Sideload, or connect phone via USB."/>
                 </StackPanel>
-                <TextBlock x:Name="LblModeStatus" VerticalAlignment="Center" TextWrapping="Wrap" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"
-                           Text="NO DEVICE — Boot into TWRP -> Advanced -> ADB Sideload, or connect phone via USB."/>
-            </DockPanel>
+                <WrapPanel Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Right">
+                    <Button x:Name="BtnRebootRecovery" Style="{StaticResource DarkButton}" Margin="6,2,0,2" Click="RebootRecovery_Click"
+                            Content="{Binding [BtnRebootRecovery], Source={x:Static res:LocalizationService.Instance}}"/>
+                    <Button x:Name="BtnTwrpSideload" Style="{StaticResource DarkButton}" Margin="6,2,0,2" Click="TwrpSideload_Click"
+                            Content="{Binding [BtnTwrpSideload], Source={x:Static res:LocalizationService.Instance}}"/>
+                    <Button x:Name="BtnWipeCache" Style="{StaticResource DarkButton}" Margin="6,2,0,2" Click="WipeCache_Click"
+                            Content="{Binding [BtnWipeCache], Source={x:Static res:LocalizationService.Instance}}"/>
+                </WrapPanel>
+            </Grid>
         </Border>
 
         <!-- Queue Controls -->

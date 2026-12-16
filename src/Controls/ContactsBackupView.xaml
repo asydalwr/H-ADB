@@ -32,7 +32,7 @@
                 <ColumnDefinition Width="Auto"/>
                 <ColumnDefinition Width="Auto"/>
                 <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="260"/>
+                <ColumnDefinition Width="225"/>
             </Grid.ColumnDefinitions>
 
             <Button x:Name="BtnLoad" Grid.Column="0" Style="{StaticResource PrimaryButton}" Margin="0,0,8,0" Click="LoadContacts_Click"
@@ -40,6 +40,7 @@
             <Button x:Name="BtnExport" Grid.Column="1" Style="{StaticResource SuccessButton}" Margin="0,0,8,0" Click="ExportVcf_Click"
                     Content="{Binding [BtnExportVcf], Source={x:Static res:LocalizationService.Instance}}"/>
             <TextBlock x:Name="LblCount" Grid.Column="2" VerticalAlignment="Center" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12"
+                       TextTrimming="CharacterEllipsis" Margin="0,0,8,0"
                        Text="Contacts Loaded: 0  |  Selected: 0"/>
 
             <Grid Grid.Column="3">

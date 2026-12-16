@@ -49,11 +49,11 @@
         <!-- Search & Filter Bar -->
         <Grid Grid.Row="2" Margin="0,0,0,8">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="260"/>
+                <ColumnDefinition Width="235"/>
                 <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
 
-            <Grid Grid.Column="0">
+            <Grid Grid.Column="0" VerticalAlignment="Center">
                 <TextBox x:Name="TxtSearch" Style="{StaticResource DarkTextBox}" TextChanged="TxtSearch_TextChanged"/>
                 <TextBlock x:Name="LblSearchPlaceholder" IsHitTestVisible="False" VerticalAlignment="Center" Margin="10,0"
                            Foreground="{StaticResource TextMutedBrush}" FontSize="12"
@@ -61,10 +61,10 @@
             </Grid>
 
             <WrapPanel Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center">
-                <Button x:Name="BtnFilterAll" Style="{StaticResource PrimaryButton}" Margin="6,0,0,0" Click="FilterAll_Click" Content="All (0)"/>
-                <Button x:Name="BtnFilterUser" Style="{StaticResource DarkButton}" Margin="6,0,0,0" Click="FilterUser_Click" Content="User Apps (0)"/>
-                <Button x:Name="BtnFilterSystem" Style="{StaticResource DarkButton}" Margin="6,0,0,0" Click="FilterSystem_Click" Content="System Apps (0)"/>
-                <Button x:Name="BtnFilterDisabled" Style="{StaticResource DarkButton}" Margin="6,0,0,0" Click="FilterDisabled_Click" Content="Disabled (0)"/>
+                <Button x:Name="BtnFilterAll" Style="{StaticResource PrimaryButton}" Margin="6,2,0,2" Click="FilterAll_Click" Content="All (0)"/>
+                <Button x:Name="BtnFilterUser" Style="{StaticResource DarkButton}" Margin="6,2,0,2" Click="FilterUser_Click" Content="User Apps (0)"/>
+                <Button x:Name="BtnFilterSystem" Style="{StaticResource DarkButton}" Margin="6,2,0,2" Click="FilterSystem_Click" Content="System Apps (0)"/>
+                <Button x:Name="BtnFilterDisabled" Style="{StaticResource DarkButton}" Margin="6,2,0,2" Click="FilterDisabled_Click" Content="Disabled (0)"/>
             </WrapPanel>
         </Grid>
 

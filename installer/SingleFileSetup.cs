@@ -9,10 +9,10 @@ using System.Windows.Forms;
 using Microsoft.Win32;
 
 [assembly: AssemblyTitle("H-ADB Setup")]
-[assembly: AssemblyProduct("H-ADB v1.0.0 Installer")]
+[assembly: AssemblyProduct("H-ADB v1.1.0 Installer")]
 [assembly: AssemblyCompany("asydalwr (github.com/asydalwr)")]
-[assembly: AssemblyVersion("1.0.0.0")]
-[assembly: AssemblyFileVersion("1.0.0.0")]
+[assembly: AssemblyVersion("1.1.0.0")]
+[assembly: AssemblyFileVersion("1.1.0.0")]
 
 namespace H_ADB_Setup
 {
@@ -46,7 +46,7 @@ namespace H_ADB_Setup
 
         public SetupForm()
         {
-            Text = "H-ADB v1.0.0 Setup";
+            Text = "H-ADB v1.1.0 Setup";
             Size = new Size(540, 380);
             StartPosition = FormStartPosition.CenterScreen;
             FormBorderStyle = FormBorderStyle.FixedDialog;
@@ -58,7 +58,7 @@ namespace H_ADB_Setup
 
             _lblTitle = new Label
             {
-                Text = "H-ADB v1.0.0 Installer",
+                Text = "H-ADB v1.1.0 Installer",
                 Font = new Font("Segoe UI", 14f, FontStyle.Bold),
                 ForeColor = Color.FromArgb(240, 244, 248),
                 Location = new Point(22, 18),
@@ -130,7 +130,7 @@ namespace H_ADB_Setup
 
             _lblStatus = new Label
             {
-                Text = "Ready to install H-ADB v1.0.0 (includes Platform-Tools 37.0.3 & scrcpy 5.1).",
+                Text = "Ready to install H-ADB v1.1.0 (includes Platform-Tools 37.0.3 & scrcpy 5.1).",
                 ForeColor = Color.FromArgb(166, 176, 190),
                 Location = new Point(22, 262),
                 Size = new Size(488, 32)
@@ -174,7 +174,7 @@ namespace H_ADB_Setup
             RightToLeft = _isArabic ? RightToLeft.Yes : RightToLeft.No;
             RightToLeftLayout = _isArabic;
             _btnLang.Text = _isArabic ? "EN" : "عربي";
-            _lblTitle.Text = _isArabic ? "مثبّت برنامج H-ADB v1.0.0" : "H-ADB v1.0.0 Installer";
+            _lblTitle.Text = _isArabic ? "مثبّت برنامج H-ADB v1.1.0" : "H-ADB v1.1.0 Installer";
             _lblSub.Text = _isArabic ? "أداة صيانة وعرض شاشة أندرويد (محلي بالكامل)" : "Android Servicing & Mirroring Utility (Offline-First)";
             _lblDest.Text = _isArabic ? "مسار التثبيت:" : "Install Location:";
             _btnBrowse.Text = _isArabic ? "استعراض..." : "Browse...";
@@ -184,8 +184,8 @@ namespace H_ADB_Setup
             _btnCancel.Text = _isArabic ? "إلغاء" : "Cancel";
             _btnInstall.Text = _isArabic ? "تثبيت H-ADB" : "Install H-ADB";
             _lblStatus.Text = _isArabic
-                ? "جاهز لتثبيت H-ADB v1.0.0 (يتضمن Platform-Tools 37.0.3 وscrcpy 5.1)."
-                : "Ready to install H-ADB v1.0.0 (includes Platform-Tools 37.0.3 & scrcpy 5.1).";
+                ? "جاهز لتثبيت H-ADB v1.1.0 (يتضمن Platform-Tools 37.0.3 وscrcpy 5.1)."
+                : "Ready to install H-ADB v1.1.0 (includes Platform-Tools 37.0.3 & scrcpy 5.1).";
         }
 
         private async Task InstallAsync()
@@ -235,8 +235,8 @@ namespace H_ADB_Setup
 
                     using (var key = Registry.CurrentUser.CreateSubKey(@"Software\Microsoft\Windows\CurrentVersion\Uninstall\H-ADB"))
                     {
-                        key.SetValue("DisplayName", "H-ADB v1.0.0");
-                        key.SetValue("DisplayVersion", "1.0.0");
+                        key.SetValue("DisplayName", "H-ADB v1.1.0");
+                        key.SetValue("DisplayVersion", "1.1.0");
                         key.SetValue("Publisher", "H-ADB");
                         key.SetValue("InstallLocation", targetDir);
                         key.SetValue("DisplayIcon", Path.Combine(targetDir, "H-ADB.exe"));

@@ -25,19 +25,24 @@
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
 
-                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0">
-                    <Border Width="22" Height="22" CornerRadius="5" Background="#1D4ED8" Margin="0,0,8,0">
+                <Grid Grid.Column="0" Margin="12,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <Border Grid.Column="0" Width="22" Height="22" CornerRadius="5" Background="#1D4ED8" Margin="0,0,8,0" VerticalAlignment="Center">
                         <TextBlock Text="H" FontWeight="Bold" FontSize="13" Foreground="#F0F4F8"
                                    HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Border>
-                    <TextBlock Text="{Binding [AppTitle], Source={x:Static res:LocalizationService.Instance}}"
-                               FontWeight="SemiBold" FontSize="13" VerticalAlignment="Center"/>
-                    <Border Background="#12261C" BorderBrush="#10B981" BorderThickness="1" CornerRadius="4"
-                            Padding="7,2" Margin="12,0,0,0" VerticalAlignment="Center">
+                    <TextBlock Grid.Column="1" Text="{Binding [AppTitle], Source={x:Static res:LocalizationService.Instance}}"
+                               FontWeight="SemiBold" FontSize="13" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                    <Border Grid.Column="2" Background="#12261C" BorderBrush="#10B981" BorderThickness="1" CornerRadius="4"
+                            Padding="7,2" Margin="10,0,8,0" VerticalAlignment="Center">
                         <TextBlock Text="{Binding [OfflinePrivacyBadge], Source={x:Static res:LocalizationService.Instance}}"
                                    FontSize="10.5" Foreground="#6EE7B7" FontWeight="SemiBold"/>
                     </Border>
-                </StackPanel>
+                </Grid>
 
                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="6,0">
                     <Button x:Name="BtnLangToggle" Style="{StaticResource PrimaryButton}" Padding="10,3" FontSize="11.5" Margin="0,0,10,0"
@@ -140,7 +145,7 @@
             <!-- 4. Main Content Area (Sidebar + Workspace + Console) -->
             <Grid Grid.Row="3">
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="215"/>
+                    <ColumnDefinition Width="205"/>
                     <ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
 
@@ -152,7 +157,8 @@
                             <RowDefinition Height="Auto"/>
                         </Grid.RowDefinitions>
 
-                        <StackPanel Grid.Row="0" Margin="8,10">
+                        <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto">
+                            <StackPanel Margin="8,10">
                             <Button x:Name="NavBtn0" Tag="0" Click="NavBtn_Click" HorizontalContentAlignment="Stretch" Style="{StaticResource PrimaryButton}" Margin="0,0,0,6" Padding="10,9">
                                 <StackPanel Orientation="Horizontal">
                                     <Path Data="M4,4 H10 V10 H4 Z M12,4 H18 V10 H12 Z M4,12 H10 V18 H4 Z M12,12 H18 V18 H12 Z" Fill="#F0F4F8" Width="16" Height="16" Stretch="Uniform" Margin="0,0,10,0"/>
@@ -206,7 +212,8 @@
                                     <TextBlock Text="{Binding [NavDeviceToolbox], Source={x:Static res:LocalizationService.Instance}}" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </Button>
-                        </StackPanel>
+                            </StackPanel>
+                        </ScrollViewer>
 
                         <!-- Footer ADB Status -->
                         <Border Grid.Row="1" BorderBrush="#262B34" BorderThickness="0,1,0,0" Padding="10,8" Background="#12151B">
@@ -225,7 +232,7 @@
                     <Grid.RowDefinitions>
                         <RowDefinition Height="*" MinHeight="260"/>
                         <RowDefinition Height="4"/>
-                        <RowDefinition Height="170" MinHeight="100"/>
+                        <RowDefinition Height="142" MinHeight="88"/>
                     </Grid.RowDefinitions>
 
                     <!-- Active View Host -->

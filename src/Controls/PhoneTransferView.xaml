@@ -3,119 +3,556 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:res="clr-namespace:H_ADB.Resources"
              Background="{StaticResource BgWorkspaceBrush}">
-    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="14">
-        <StackPanel>
-            <TextBlock Text="{Binding [TransferTitle], Source={x:Static res:LocalizationService.Instance}}"
-                       FontSize="17" FontWeight="Bold"/>
-            <TextBlock Text="{Binding [TransferSubtitle], Source={x:Static res:LocalizationService.Instance}}"
-                       FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,2,0,10"/>
+    <UserControl.Resources>
+        <Style x:Key="GridCellText" TargetType="TextBlock">
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+            <Setter Property="Padding" Value="4,0"/>
+        </Style>
+        <Style x:Key="EmptyGridHint" TargetType="TextBlock">
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Foreground" Value="{StaticResource TextMutedBrush}"/>
+            <Setter Property="FontSize" Value="12.5"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="TextAlignment" Value="Center"/>
+            <Setter Property="Margin" Value="24"/>
+            <Setter Property="IsHitTestVisible" Value="False"/>
+        </Style>
+    </UserControl.Resources>
 
-            <Border Background="#1B283C" BorderBrush="#2B4F8A" BorderThickness="1" CornerRadius="6" Padding="10,8" Margin="0,0,0,12">
-                <TextBlock Text="{Binding [TransferSecurityNotice], Source={x:Static res:LocalizationService.Instance}}"
-                           Foreground="#BFDBFE" FontSize="12" TextWrapping="Wrap"/>
-            </Border>
+    <Grid Margin="12,10,12,10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
 
-            <!-- Mode Selector Card -->
-            <Border Style="{StaticResource DarkCard}" Margin="0,0,0,12">
-                <StackPanel>
-                    <TextBlock Text="{Binding [TransferModeTitle], Source={x:Static res:LocalizationService.Instance}}"
-                               FontWeight="SemiBold" FontSize="14" Margin="0,0,0,8"/>
-                    <RadioButton x:Name="RbAutoCloneMode" IsChecked="True" Margin="0,3" Checked="Mode_Changed" FontWeight="SemiBold" Foreground="#93C5FD"
-                                 Content="{Binding [TransferModeAutoClone], Source={x:Static res:LocalizationService.Instance}}"/>
-                    <RadioButton x:Name="RbStagingMode" Margin="0,3" Checked="Mode_Changed"
-                                 Content="{Binding [TransferModeStaging], Source={x:Static res:LocalizationService.Instance}}"/>
-                    <RadioButton x:Name="RbDualUsbMode" Margin="0,3,0,10" Checked="Mode_Changed"
-                                 Content="{Binding [TransferModeDualUsb], Source={x:Static res:LocalizationService.Instance}}"/>
+        <!-- 1. Header -->
+        <Grid Grid.Row="0" Margin="0,0,0,8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,12,0">
+                <TextBlock Text="{Binding [TransferTitle], Source={x:Static res:LocalizationService.Instance}}"
+                           FontSize="16" FontWeight="Bold" TextTrimming="CharacterEllipsis"/>
+                <TextBlock Text="{Binding [TransferSubtitle], Source={x:Static res:LocalizationService.Instance}}"
+                           FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}"
+                           TextTrimming="CharacterEllipsis"
+                           ToolTip="{Binding [TransferSubtitle], Source={x:Static res:LocalizationService.Instance}}"
+                           Margin="0,2,0,0"/>
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                <Button Style="{StaticResource DarkButton}" Margin="0,0,6,0" Padding="11,6" Click="WirelessInline_Click"
+                        Content="{Binding [BtnWirelessInline], Source={x:Static res:LocalizationService.Instance}}"/>
+                <Button x:Name="BtnScanSource" Style="{StaticResource PrimaryButton}" Padding="12,6" Click="ScanSource_Click"
+                        Content="{Binding [BtnLoadSourceData], Source={x:Static res:LocalizationService.Instance}}"/>
+            </StackPanel>
+        </Grid>
 
-                    <!-- Full Auto Clone Panel -->
-                    <StackPanel x:Name="AutoClonePanel">
-                        <TextBlock x:Name="LblAutoCloneStatus" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,8" TextWrapping="Wrap"/>
-                        <WrapPanel>
-                            <Button x:Name="BtnAutoCloneDual" Style="{StaticResource SuccessButton}" Margin="0,0,8,4" Click="AutoCloneDual_Click"
-                                    Content="{Binding [BtnAutoCloneStart], Source={x:Static res:LocalizationService.Instance}}"/>
-                            <Button x:Name="BtnAutoCloneOneCable" Style="{StaticResource PrimaryButton}" Margin="0,0,0,4" Click="AutoCloneOneCable_Click"
-                                    Content="{Binding [BtnAutoCloneOneCable], Source={x:Static res:LocalizationService.Instance}}"/>
-                        </WrapPanel>
-                    </StackPanel>
-
-                    <!-- 2-Step Staging Panel -->
-                    <StackPanel x:Name="StagingPanel" Visibility="Collapsed">
-                        <Grid Margin="0,0,0,6">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="Auto"/>
-                                <ColumnDefinition Width="Auto"/>
-                            </Grid.ColumnDefinitions>
-                            <TextBox x:Name="TxtStagingDir" Grid.Column="0" Style="{StaticResource DarkTextBox}" Margin="0,0,8,0"/>
-                            <Button Grid.Column="1" Style="{StaticResource DarkButton}" Margin="0,0,8,0" Click="BrowseStaging_Click"
-                                    Content="{Binding [BtnBrowse], Source={x:Static res:LocalizationService.Instance}}"/>
-                            <Button Grid.Column="2" Style="{StaticResource DangerButton}" Click="CleanStaging_Click"
-                                    Content="{Binding [BtnCleanStaging], Source={x:Static res:LocalizationService.Instance}}"/>
-                        </Grid>
-                        <TextBlock x:Name="LblStagingSummary" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,8"/>
-                        <WrapPanel>
-                            <Button x:Name="BtnStep1" Style="{StaticResource PrimaryButton}" Margin="0,0,8,4" Click="Step1Pull_Click"
-                                    Content="{Binding [BtnStep1Pull], Source={x:Static res:LocalizationService.Instance}}"/>
-                            <Button x:Name="BtnStep2" Style="{StaticResource SuccessButton}" Margin="0,0,0,4" Click="Step2Push_Click"
-                                    Content="{Binding [BtnStep2Push], Source={x:Static res:LocalizationService.Instance}}"/>
-                        </WrapPanel>
-                    </StackPanel>
-
-                    <!-- Direct Dual-USB Panel -->
-                    <StackPanel x:Name="DualUsbPanel" Visibility="Collapsed">
-                        <Grid Margin="0,0,0,8">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto"/>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="Auto"/>
-                                <ColumnDefinition Width="Auto"/>
-                                <ColumnDefinition Width="*"/>
-                            </Grid.ColumnDefinitions>
-                            <TextBlock Grid.Column="0" VerticalAlignment="Center" Margin="0,0,8,0"
-                                       Text="{Binding [SourceDeviceLabel], Source={x:Static res:LocalizationService.Instance}}"/>
-                            <ComboBox x:Name="CmbSource" Grid.Column="1" Style="{StaticResource DarkComboBox}" Margin="0,0,8,0"/>
-                            <Button Grid.Column="2" Style="{StaticResource DarkButton}" Margin="0,0,8,0" Click="SwapDevices_Click"
-                                    Content="{Binding [BtnSwap], Source={x:Static res:LocalizationService.Instance}}"/>
-                            <TextBlock Grid.Column="3" VerticalAlignment="Center" Margin="0,0,8,0"
-                                       Text="{Binding [TargetDeviceLabel], Source={x:Static res:LocalizationService.Instance}}"/>
-                            <ComboBox x:Name="CmbTarget" Grid.Column="4" Style="{StaticResource DarkComboBox}"/>
-                        </Grid>
-                        <TextBlock x:Name="LblDualHint" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,8"/>
-                        <Button x:Name="BtnStartDirect" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Left" Click="DirectTransfer_Click"
-                                Content="{Binding [BtnStartDirectTransfer], Source={x:Static res:LocalizationService.Instance}}"/>
-                    </StackPanel>
-                </StackPanel>
-            </Border>
-
-            <!-- Migration Items Card -->
-            <Border Style="{StaticResource DarkCard}" Margin="0,0,0,12">
-                <StackPanel>
-                    <TextBlock Text="{Binding [TransferItemsTitle], Source={x:Static res:LocalizationService.Instance}}"
-                               FontWeight="SemiBold" FontSize="14" Margin="0,0,0,8"/>
-                    <CheckBox x:Name="ChkApks" IsChecked="True" Margin="0,3" Content="{Binding [ItemUserApks], Source={x:Static res:LocalizationService.Instance}}"/>
-                    <CheckBox x:Name="ChkContacts" IsChecked="True" Margin="0,3" Content="{Binding [ItemContacts], Source={x:Static res:LocalizationService.Instance}}"/>
-                    <CheckBox x:Name="ChkSmsCalls" IsChecked="True" Margin="0,3" Content="{Binding [ItemSmsCallLogs], Source={x:Static res:LocalizationService.Instance}}"/>
-                    <CheckBox x:Name="ChkPhotos" IsChecked="True" Margin="0,3" Content="{Binding [ItemPhotos], Source={x:Static res:LocalizationService.Instance}}"/>
-                    <CheckBox x:Name="ChkDocsDownloads" IsChecked="True" Margin="0,3" Content="{Binding [ItemDocsDownloads], Source={x:Static res:LocalizationService.Instance}}"/>
-                    <CheckBox x:Name="ChkWhatsApp" IsChecked="True" Margin="0,3" Content="{Binding [ItemWhatsApp], Source={x:Static res:LocalizationService.Instance}}"/>
-                    <CheckBox x:Name="ChkSafeSettings" IsChecked="True" Margin="0,3" Content="{Binding [ItemSafeSettings], Source={x:Static res:LocalizationService.Instance}}"/>
-                </StackPanel>
-            </Border>
-
-            <!-- Progress & Cancel -->
+        <!-- 2. Dual-Device Session Manager + Target Storage Guard -->
+        <Border Grid.Row="1" Style="{StaticResource DarkCard}" Padding="10,8" Margin="0,0,0,8">
             <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="Auto"/>
-                </Grid.ColumnDefinitions>
-                <StackPanel Grid.Column="0" Margin="0,0,12,0" VerticalAlignment="Center">
-                    <ProgressBar x:Name="TransferProgress" Style="{StaticResource DarkProgressBar}" Margin="0,0,0,6"/>
-                    <TextBlock x:Name="LblStatus" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap"
-                               Text="{Binding [TransferReady], Source={x:Static res:LocalizationService.Instance}}"/>
-                </StackPanel>
-                <Button x:Name="BtnCancel" Grid.Column="1" Style="{StaticResource DangerButton}" IsEnabled="False" Click="Cancel_Click"
-                        Content="{Binding [BtnCancel], Source={x:Static res:LocalizationService.Instance}}"/>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <Grid Grid.Row="0" Margin="0,0,0,7">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*" MinWidth="135"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*" MinWidth="135"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" VerticalAlignment="Center" FontSize="12.5" FontWeight="SemiBold" Margin="0,0,8,0"
+                               Text="{Binding [SourceDeviceLabel], Source={x:Static res:LocalizationService.Instance}}"/>
+                    <ComboBox x:Name="CmbSource" Grid.Column="1" Style="{StaticResource DarkComboBox}" DisplayMemberPath="DisplayName"
+                              SelectionChanged="DeviceSelection_Changed"/>
+                    <Button Grid.Column="2" Style="{StaticResource DarkButton}" Margin="8,0" Padding="10,5" Click="SwapDevices_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="⇄" FontWeight="Bold" Foreground="#93C5FD" Margin="0,0,5,0" VerticalAlignment="Center"/>
+                            <TextBlock Text="{Binding [BtnSwap], Source={x:Static res:LocalizationService.Instance}}" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+                    <TextBlock Grid.Column="3" VerticalAlignment="Center" FontSize="12.5" FontWeight="SemiBold" Margin="0,0,8,0"
+                               Text="{Binding [TargetDeviceLabel], Source={x:Static res:LocalizationService.Instance}}"/>
+                    <ComboBox x:Name="CmbTarget" Grid.Column="4" Style="{StaticResource DarkComboBox}" DisplayMemberPath="DisplayName"
+                              SelectionChanged="DeviceSelection_Changed"/>
+                </Grid>
+
+                <Grid Grid.Row="1">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto" MinWidth="255"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Ellipse x:Name="DualStatusDot" Width="8" Height="8" Fill="#6B7280" Margin="0,0,7,0" VerticalAlignment="Center"/>
+                        <TextBlock x:Name="LblDualStatus" VerticalAlignment="Center" FontSize="12"
+                                   Foreground="{StaticResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis"
+                                   Text="{Binding [DualNone], Source={x:Static res:LocalizationService.Instance}}"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Margin="14,0,0,0" VerticalAlignment="Center">
+                        <TextBlock x:Name="LblStorageGuard" FontSize="11.5" FontWeight="SemiBold" Foreground="#6EE7B7"
+                                   HorizontalAlignment="Left" TextTrimming="CharacterEllipsis"/>
+                        <ProgressBar x:Name="StorageGuardBar" Height="5" Minimum="0" Maximum="100" Value="0"
+                                     Background="#121417" Foreground="#10B981" BorderThickness="0" Margin="0,3,0,0"/>
+                    </StackPanel>
+                </Grid>
             </Grid>
-        </StackPanel>
-    </ScrollViewer>
+        </Border>
+
+        <!-- 3. Selective Migration Picker Tabs -->
+        <TabControl x:Name="MigTabs" Grid.Row="2" Background="#181A1F" BorderBrush="#2E333B" BorderThickness="1">
+            <TabControl.Resources>
+                <Style TargetType="TabItem">
+                    <Setter Property="Foreground" Value="#A6B0BE"/>
+                    <Setter Property="Background" Value="#1E2126"/>
+                    <Setter Property="Padding" Value="14,7"/>
+                    <Setter Property="FontSize" Value="12.5"/>
+                    <Setter Property="FontWeight" Value="SemiBold"/>
+                    <Setter Property="Cursor" Value="Hand"/>
+                    <Setter Property="Template">
+                        <Setter.Value>
+                            <ControlTemplate TargetType="TabItem">
+                                <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="#2E333B"
+                                        BorderThickness="1,1,1,0" CornerRadius="5,5,0,0" Margin="0,0,3,0" Padding="{TemplateBinding Padding}">
+                                    <ContentPresenter ContentSource="Header" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter TargetName="Bd" Property="Background" Value="#252A34"/>
+                                        <Setter Property="Foreground" Value="#E2E8F0"/>
+                                    </Trigger>
+                                    <Trigger Property="IsSelected" Value="True">
+                                        <Setter TargetName="Bd" Property="Background" Value="#1D4ED8"/>
+                                        <Setter TargetName="Bd" Property="BorderBrush" Value="#3B82F6"/>
+                                        <Setter Property="Foreground" Value="#FFFFFF"/>
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Setter.Value>
+                    </Setter>
+                </Style>
+            </TabControl.Resources>
+
+            <!-- Tab 1: Applications (Selective + Split APK + OBB) -->
+            <TabItem>
+                <TabItem.Header>
+                    <TextBlock Text="{Binding [TabMigApps], Source={x:Static res:LocalizationService.Instance}}"/>
+                </TabItem.Header>
+                <Grid Margin="10">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <Grid Grid.Row="0" Margin="0,0,0,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <Grid Grid.Column="0" MaxWidth="320" HorizontalAlignment="Left" MinWidth="180">
+                            <TextBox x:Name="TxtAppSearch" Style="{StaticResource DarkTextBox}" TextChanged="TxtAppSearch_TextChanged"/>
+                            <TextBlock x:Name="LblAppSearchHint" IsHitTestVisible="False" VerticalAlignment="Center" Margin="10,0"
+                                       Foreground="{StaticResource TextMutedBrush}" FontSize="12"
+                                       Text="{Binding [SearchAppsPlaceholder], Source={x:Static res:LocalizationService.Instance}}"/>
+                        </Grid>
+                        <Border Grid.Column="1" Background="#141820" BorderBrush="#2E333B" BorderThickness="1" CornerRadius="4"
+                                Padding="9,3" Margin="10,0" VerticalAlignment="Center">
+                            <TextBlock x:Name="LblAppsCount" FontSize="11.5" FontWeight="SemiBold" Foreground="#93C5FD" Text="0 / 0"/>
+                        </Border>
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                            <Button Style="{StaticResource DarkButton}" Padding="10,5" Margin="0,0,6,0" Click="AppsSelectAll_Click"
+                                    Content="{Binding [BtnSelectAll], Source={x:Static res:LocalizationService.Instance}}"/>
+                            <Button Style="{StaticResource DarkButton}" Padding="10,5" Click="AppsClearAll_Click"
+                                    Content="{Binding [BtnClearAll], Source={x:Static res:LocalizationService.Instance}}"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <Grid Grid.Row="1">
+                        <DataGrid x:Name="AppsGrid" Style="{StaticResource DarkDataGrid}" IsReadOnly="False">
+                            <DataGrid.Columns>
+                                <DataGridCheckBoxColumn Width="48" Binding="{Binding IsSelected, UpdateSourceTrigger=PropertyChanged}">
+                                    <DataGridCheckBoxColumn.Header>
+                                        <TextBlock Text="{Binding [ColSelect], Source={x:Static res:LocalizationService.Instance}}"/>
+                                    </DataGridCheckBoxColumn.Header>
+                                </DataGridCheckBoxColumn>
+                                <DataGridTemplateColumn Width="46">
+                                    <DataGridTemplateColumn.Header>
+                                        <TextBlock Text="{Binding [ColIcon], Source={x:Static res:LocalizationService.Instance}}"/>
+                                    </DataGridTemplateColumn.Header>
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <Image Source="{Binding Icon}" Width="22" Height="22" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                   RenderOptions.BitmapScalingMode="HighQuality"/>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTextColumn Width="190" IsReadOnly="True" Binding="{Binding AppName}" ElementStyle="{StaticResource GridCellText}">
+                                    <DataGridTextColumn.Header>
+                                        <TextBlock Text="{Binding [ColAppName], Source={x:Static res:LocalizationService.Instance}}"/>
+                                    </DataGridTextColumn.Header>
+                                </DataGridTextColumn>
+                                <DataGridTextColumn Width="*" IsReadOnly="True" Binding="{Binding PackageName}" ElementStyle="{StaticResource GridCellText}">
+                                    <DataGridTextColumn.Header>
+                                        <TextBlock Text="{Binding [ColPackage], Source={x:Static res:LocalizationService.Instance}}"/>
+                                    </DataGridTextColumn.Header>
+                                </DataGridTextColumn>
+                                <DataGridTextColumn Width="96" IsReadOnly="True" Binding="{Binding Version}" ElementStyle="{StaticResource GridCellText}">
+                                    <DataGridTextColumn.Header>
+                                        <TextBlock Text="{Binding [ColVersion], Source={x:Static res:LocalizationService.Instance}}"/>
+                                    </DataGridTextColumn.Header>
+                                </DataGridTextColumn>
+                                <DataGridTextColumn Width="88" IsReadOnly="True" Binding="{Binding FormattedSize}" ElementStyle="{StaticResource GridCellText}">
+                                    <DataGridTextColumn.Header>
+                                        <TextBlock Text="{Binding [ColSize], Source={x:Static res:LocalizationService.Instance}}"/>
+                                    </DataGridTextColumn.Header>
+                                </DataGridTextColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                        <TextBlock x:Name="LblAppsEmpty" Style="{StaticResource EmptyGridHint}"
+                                   Text="{Binding [EmptyMigAppsHint], Source={x:Static res:LocalizationService.Instance}}"/>
+                    </Grid>
+                </Grid>
+            </TabItem>
+
+            <!-- Tab 2: Messages, Contacts, Call Logs & Helper APK -->
+            <TabItem>
+                <TabItem.Header>
+                    <TextBlock Text="{Binding [TabMigMessages], Source={x:Static res:LocalizationService.Instance}}"/>
+                </TabItem.Header>
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="10">
+                    <StackPanel>
+                        <Border Style="{StaticResource DarkCard}" Padding="12" Margin="0,0,0,10">
+                            <StackPanel>
+                                <TextBlock Text="{Binding [HelperCardTitle], Source={x:Static res:LocalizationService.Instance}}"
+                                           FontWeight="SemiBold" FontSize="13" Foreground="#93C5FD" TextWrapping="Wrap" Margin="0,0,0,4"/>
+                                <TextBlock Text="{Binding [HelperCardDesc], Source={x:Static res:LocalizationService.Instance}}"
+                                           FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,0,0,10"/>
+                                <CheckBox x:Name="ChkUseHelper" IsChecked="True" Margin="0,0,0,10"
+                                          Content="{Binding [ChkUseHelper], Source={x:Static res:LocalizationService.Instance}}"/>
+                                <WrapPanel>
+                                    <Button Style="{StaticResource PrimaryButton}" Padding="12,5" Margin="0,0,8,4" Click="DeployHelper_Click"
+                                            Content="{Binding [BtnDeployHelper], Source={x:Static res:LocalizationService.Instance}}"/>
+                                    <Button Style="{StaticResource DarkButton}" Padding="12,5" Margin="0,0,8,4" Click="RequestTargetSmsRole_Click"
+                                            Content="{Binding [BtnTargetSmsRole], Source={x:Static res:LocalizationService.Instance}}"/>
+                                </WrapPanel>
+                                <Border Background="#141820" BorderBrush="#262B34" BorderThickness="1" CornerRadius="4" Padding="9,6" Margin="0,6,0,0">
+                                    <TextBlock x:Name="LblHelperStatus" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap"
+                                               Text="{Binding [HelperStatusIdle], Source={x:Static res:LocalizationService.Instance}}"/>
+                                </Border>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource DarkCard}" Padding="12">
+                            <StackPanel>
+                                <TextBlock Text="{Binding [MigrationItemsCardTitle], Source={x:Static res:LocalizationService.Instance}}"
+                                           FontWeight="SemiBold" FontSize="13" Foreground="#93C5FD" Margin="0,0,0,10"/>
+                                <UniformGrid Columns="2">
+                                    <CheckBox x:Name="ChkContacts" IsChecked="True" Margin="0,5,12,5"
+                                              Content="{Binding [ChkMigContacts], Source={x:Static res:LocalizationService.Instance}}"/>
+                                    <CheckBox x:Name="ChkSms" IsChecked="True" Margin="0,5,0,5"
+                                              Content="{Binding [ChkMigSms], Source={x:Static res:LocalizationService.Instance}}"/>
+                                    <CheckBox x:Name="ChkCalls" IsChecked="True" Margin="0,5,12,5"
+                                              Content="{Binding [ChkMigCalls], Source={x:Static res:LocalizationService.Instance}}"/>
+                                    <CheckBox x:Name="ChkSafeSettings" IsChecked="True" Margin="0,5,0,5"
+                                              Content="{Binding [ItemSafeSettings], Source={x:Static res:LocalizationService.Instance}}"/>
+                                </UniformGrid>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- Tab 3: Files & Media + Custom /sdcard Browser -->
+            <TabItem>
+                <TabItem.Header>
+                    <TextBlock Text="{Binding [TabMigMedia], Source={x:Static res:LocalizationService.Instance}}"/>
+                </TabItem.Header>
+                <Grid Margin="10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="10"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Left Column: Preset Media Categories -->
+                    <Grid Grid.Column="0">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="34"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+                        <Grid Grid.Row="0" Margin="0,0,0,4">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" VerticalAlignment="Center" FontSize="12.5" FontWeight="SemiBold" Foreground="#93C5FD"
+                                       TextTrimming="CharacterEllipsis"
+                                       Text="{Binding [MediaPresetHeader], Source={x:Static res:LocalizationService.Instance}}"/>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                <Button Style="{StaticResource DarkButton}" Padding="9,4" FontSize="11.5" Margin="0,0,4,0" Click="MediaSelectAll_Click"
+                                        Content="{Binding [BtnSelectAll], Source={x:Static res:LocalizationService.Instance}}"/>
+                                <Button Style="{StaticResource DarkButton}" Padding="9,4" FontSize="11.5" Click="MediaClearAll_Click"
+                                        Content="{Binding [BtnClearAll], Source={x:Static res:LocalizationService.Instance}}"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <DataGrid x:Name="MediaGrid" Grid.Row="1" Style="{StaticResource DarkDataGrid}" IsReadOnly="False">
+                            <DataGrid.Columns>
+                                <DataGridCheckBoxColumn Width="48" Binding="{Binding IsSelected, UpdateSourceTrigger=PropertyChanged}">
+                                    <DataGridCheckBoxColumn.Header>
+                                        <TextBlock Text="{Binding [ColSelect], Source={x:Static res:LocalizationService.Instance}}"/>
+                                    </DataGridCheckBoxColumn.Header>
+                                </DataGridCheckBoxColumn>
+                                <DataGridTextColumn Width="*" IsReadOnly="True" Binding="{Binding Title}" ElementStyle="{StaticResource GridCellText}">
+                                    <DataGridTextColumn.Header>
+                                        <TextBlock Text="{Binding [ColMediaCategory], Source={x:Static res:LocalizationService.Instance}}"/>
+                                    </DataGridTextColumn.Header>
+                                </DataGridTextColumn>
+                                <DataGridTextColumn Width="90" IsReadOnly="True" Binding="{Binding SizeDisplay}" ElementStyle="{StaticResource GridCellText}">
+                                    <DataGridTextColumn.Header>
+                                        <TextBlock Text="{Binding [ColSize], Source={x:Static res:LocalizationService.Instance}}"/>
+                                    </DataGridTextColumn.Header>
+                                </DataGridTextColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Grid>
+
+                    <!-- Right Column: Custom /sdcard Folders -->
+                    <Grid Grid.Column="2">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="34"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+                        <Grid Grid.Row="0" Margin="0,0,0,4">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" VerticalAlignment="Center" FontSize="12.5" FontWeight="SemiBold" Foreground="#93C5FD"
+                                       TextTrimming="CharacterEllipsis"
+                                       Text="{Binding [CustomFoldersHeader], Source={x:Static res:LocalizationService.Instance}}"/>
+                            <Button Grid.Column="1" Style="{StaticResource DarkButton}" Padding="10,4" FontSize="11.5" Click="BrowseSdcard_Click"
+                                    Content="{Binding [BtnBrowseSdcard], Source={x:Static res:LocalizationService.Instance}}"/>
+                        </Grid>
+
+                        <Grid Grid.Row="1">
+                            <DataGrid x:Name="CustomFoldersGrid" Style="{StaticResource DarkDataGrid}" IsReadOnly="False">
+                                <DataGrid.Columns>
+                                    <DataGridCheckBoxColumn Width="48" Binding="{Binding IsSelected, UpdateSourceTrigger=PropertyChanged}">
+                                        <DataGridCheckBoxColumn.Header>
+                                            <TextBlock Text="{Binding [ColSelect], Source={x:Static res:LocalizationService.Instance}}"/>
+                                        </DataGridCheckBoxColumn.Header>
+                                    </DataGridCheckBoxColumn>
+                                    <DataGridTextColumn Width="*" IsReadOnly="True" Binding="{Binding FullPath}" ElementStyle="{StaticResource GridCellText}">
+                                        <DataGridTextColumn.Header>
+                                            <TextBlock Text="{Binding [ColPath], Source={x:Static res:LocalizationService.Instance}}"/>
+                                        </DataGridTextColumn.Header>
+                                    </DataGridTextColumn>
+                                    <DataGridTextColumn Width="86" IsReadOnly="True" Binding="{Binding SizeDisplay}" ElementStyle="{StaticResource GridCellText}">
+                                        <DataGridTextColumn.Header>
+                                            <TextBlock Text="{Binding [ColSize], Source={x:Static res:LocalizationService.Instance}}"/>
+                                        </DataGridTextColumn.Header>
+                                    </DataGridTextColumn>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                            <TextBlock x:Name="LblCustomFoldersEmpty" Style="{StaticResource EmptyGridHint}"
+                                       Text="{Binding [EmptyMigFoldersHint], Source={x:Static res:LocalizationService.Instance}}"/>
+                        </Grid>
+                    </Grid>
+                </Grid>
+            </TabItem>
+
+            <!-- Tab 4: Accounts Reference Assistant -->
+            <TabItem>
+                <TabItem.Header>
+                    <TextBlock Text="{Binding [TabMigAccounts], Source={x:Static res:LocalizationService.Instance}}"/>
+                </TabItem.Header>
+                <Grid Margin="10">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+                    <Grid Grid.Row="0" Margin="0,0,0,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" VerticalAlignment="Center" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" TextWrapping="Wrap"
+                                   Text="{Binding [AccountsHint], Source={x:Static res:LocalizationService.Instance}}"/>
+                        <Button Grid.Column="1" Style="{StaticResource PrimaryButton}" Margin="12,0,0,0" Padding="12,5" Click="OpenAddAccountTarget_Click"
+                                Content="{Binding [BtnOpenAddAccount], Source={x:Static res:LocalizationService.Instance}}"/>
+                    </Grid>
+                    <Grid Grid.Row="1">
+                        <DataGrid x:Name="AccountsGrid" Style="{StaticResource DarkDataGrid}" IsReadOnly="False">
+                            <DataGrid.Columns>
+                                <DataGridCheckBoxColumn Width="56" Binding="{Binding IsSignedIn, UpdateSourceTrigger=PropertyChanged}">
+                                    <DataGridCheckBoxColumn.Header>
+                                        <TextBlock Text="{Binding [ColSignedIn], Source={x:Static res:LocalizationService.Instance}}"/>
+                                    </DataGridCheckBoxColumn.Header>
+                                </DataGridCheckBoxColumn>
+                                <DataGridTextColumn Width="205" IsReadOnly="True" Binding="{Binding DisplayType}" ElementStyle="{StaticResource GridCellText}">
+                                    <DataGridTextColumn.Header>
+                                        <TextBlock Text="{Binding [ColAccountType], Source={x:Static res:LocalizationService.Instance}}"/>
+                                    </DataGridTextColumn.Header>
+                                </DataGridTextColumn>
+                                <DataGridTextColumn Width="*" IsReadOnly="True" Binding="{Binding AccountName}" ElementStyle="{StaticResource GridCellText}">
+                                    <DataGridTextColumn.Header>
+                                        <TextBlock Text="{Binding [ColAccountName], Source={x:Static res:LocalizationService.Instance}}"/>
+                                    </DataGridTextColumn.Header>
+                                </DataGridTextColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                        <TextBlock x:Name="LblAccountsEmpty" Style="{StaticResource EmptyGridHint}"
+                                   Text="{Binding [EmptyMigAccountsHint], Source={x:Static res:LocalizationService.Instance}}"/>
+                    </Grid>
+                </Grid>
+            </TabItem>
+
+            <!-- Tab 5: Verification & Summary Report -->
+            <TabItem x:Name="TabReport">
+                <TabItem.Header>
+                    <TextBlock Text="{Binding [TabMigReport], Source={x:Static res:LocalizationService.Instance}}"/>
+                </TabItem.Header>
+                <Grid Margin="10">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+                    <Grid Grid.Row="0" Margin="0,0,0,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock x:Name="LblReportSummary" Grid.Column="0" VerticalAlignment="Center" FontWeight="SemiBold"
+                                   Foreground="{StaticResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis"
+                                   Text="{Binding [NoMigrationRun], Source={x:Static res:LocalizationService.Instance}}"/>
+                        <Button x:Name="BtnRetryFailed" Grid.Column="1" Style="{StaticResource PrimaryButton}" Margin="12,0,0,0" Padding="12,5"
+                                IsEnabled="False" Click="RetryFailed_Click"
+                                Content="{Binding [BtnRetryFailed], Source={x:Static res:LocalizationService.Instance}}"/>
+                    </Grid>
+                    <Grid Grid.Row="1">
+                        <DataGrid x:Name="ReportGrid" Style="{StaticResource DarkDataGrid}" IsReadOnly="True">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Width="110" Binding="{Binding Category}" ElementStyle="{StaticResource GridCellText}">
+                                    <DataGridTextColumn.Header>
+                                        <TextBlock Text="{Binding [ColType], Source={x:Static res:LocalizationService.Instance}}"/>
+                                    </DataGridTextColumn.Header>
+                                </DataGridTextColumn>
+                                <DataGridTextColumn Width="220" Binding="{Binding ItemName}" ElementStyle="{StaticResource GridCellText}">
+                                    <DataGridTextColumn.Header>
+                                        <TextBlock Text="{Binding [ColAppName], Source={x:Static res:LocalizationService.Instance}}"/>
+                                    </DataGridTextColumn.Header>
+                                </DataGridTextColumn>
+                                <DataGridTemplateColumn Width="110">
+                                    <DataGridTemplateColumn.Header>
+                                        <TextBlock Text="{Binding [ColOutcome], Source={x:Static res:LocalizationService.Instance}}"/>
+                                    </DataGridTemplateColumn.Header>
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <Border x:Name="Badge" CornerRadius="4" Padding="7,2" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                    Background="#1E293B">
+                                                <TextBlock x:Name="TxtOutcome" Text="{Binding OutcomeText}" FontSize="11" FontWeight="Bold" Foreground="#CBD5E1"/>
+                                            </Border>
+                                            <DataTemplate.Triggers>
+                                                <DataTrigger Binding="{Binding Outcome}" Value="Succeeded">
+                                                    <Setter TargetName="Badge" Property="Background" Value="#12261C"/>
+                                                    <Setter TargetName="TxtOutcome" Property="Foreground" Value="#6EE7B7"/>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding Outcome}" Value="Skipped">
+                                                    <Setter TargetName="Badge" Property="Background" Value="#2B2111"/>
+                                                    <Setter TargetName="TxtOutcome" Property="Foreground" Value="#FCD34D"/>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding Outcome}" Value="Failed">
+                                                    <Setter TargetName="Badge" Property="Background" Value="#2D1618"/>
+                                                    <Setter TargetName="TxtOutcome" Property="Foreground" Value="#FCA5A5"/>
+                                                </DataTrigger>
+                                            </DataTemplate.Triggers>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTextColumn Width="*" Binding="{Binding Reason}" ElementStyle="{StaticResource GridCellText}">
+                                    <DataGridTextColumn.Header>
+                                        <TextBlock Text="{Binding [ColReason], Source={x:Static res:LocalizationService.Instance}}"/>
+                                    </DataGridTextColumn.Header>
+                                </DataGridTextColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                        <TextBlock x:Name="LblReportEmpty" Style="{StaticResource EmptyGridHint}"
+                                   Text="{Binding [EmptyMigReportHint], Source={x:Static res:LocalizationService.Instance}}"/>
+                    </Grid>
+                </Grid>
+            </TabItem>
+        </TabControl>
+
+        <!-- 4. Compact Progress Dashboard & Action Bar -->
+        <Border Grid.Row="3" Style="{StaticResource DarkCard}" Padding="10,8" Margin="0,8,0,0">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <UniformGrid Grid.Row="0" Columns="3" Margin="0,0,0,6">
+                    <StackPanel Margin="0,0,8,0">
+                        <TextBlock Text="{Binding [LblProgApps], Source={x:Static res:LocalizationService.Instance}}" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}"/>
+                        <ProgressBar x:Name="ProgApps" Height="4" Background="#121417" Foreground="#3B82F6" BorderThickness="0" Margin="0,2,0,0"/>
+                    </StackPanel>
+                    <StackPanel Margin="0,0,8,0">
+                        <TextBlock Text="{Binding [LblProgMsgs], Source={x:Static res:LocalizationService.Instance}}" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}"/>
+                        <ProgressBar x:Name="ProgMsgs" Height="4" Background="#121417" Foreground="#F59E0B" BorderThickness="0" Margin="0,2,0,0"/>
+                    </StackPanel>
+                    <StackPanel>
+                        <TextBlock Text="{Binding [LblProgMedia], Source={x:Static res:LocalizationService.Instance}}" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}"/>
+                        <ProgressBar x:Name="ProgMedia" Height="4" Background="#121417" Foreground="#10B981" BorderThickness="0" Margin="0,2,0,0"/>
+                    </StackPanel>
+                </UniformGrid>
+
+                <Grid Grid.Row="1" Margin="0,0,0,8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,10,0">
+                        <ProgressBar x:Name="ProgOverall" Style="{StaticResource DarkProgressBar}" Height="6" Margin="0,0,0,3"/>
+                        <TextBlock x:Name="LblTransferStatus" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis"
+                                   Text="{Binding [TransferReady], Source={x:Static res:LocalizationService.Instance}}"/>
+                    </StackPanel>
+                    <Border Grid.Column="1" Background="#141820" BorderBrush="#2E333B" BorderThickness="1" CornerRadius="4" Padding="9,4" VerticalAlignment="Center">
+                        <TextBlock x:Name="LblSpeedEta" FontSize="11.5" FontWeight="SemiBold" Foreground="#93C5FD" Text="0.00 MB/s  |  ETA: —"/>
+                    </Border>
+                </Grid>
+
+                <Grid Grid.Row="2">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button x:Name="BtnStartMig" Style="{StaticResource SuccessButton}" Padding="13,6" Margin="0,0,6,0" Click="StartMigration_Click"
+                                Content="{Binding [BtnStartMigration], Source={x:Static res:LocalizationService.Instance}}"/>
+                        <Button x:Name="BtnOneCable" Style="{StaticResource PrimaryButton}" Padding="13,6" Click="OneCableClone_Click"
+                                Content="{Binding [BtnAutoCloneOneCable], Source={x:Static res:LocalizationService.Instance}}"
+                                ToolTip="{Binding [BtnAutoCloneOneCableTip], Source={x:Static res:LocalizationService.Instance}}"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button x:Name="BtnPause" Style="{StaticResource DarkButton}" Padding="11,6" IsEnabled="False" Margin="0,0,6,0" Click="PauseResume_Click"
+                                Content="{Binding [BtnPause], Source={x:Static res:LocalizationService.Instance}}"/>
+                        <Button x:Name="BtnSkip" Style="{StaticResource DarkButton}" Padding="11,6" IsEnabled="False" Margin="0,0,6,0" Click="SkipCurrent_Click"
+                                Content="{Binding [BtnSkipItem], Source={x:Static res:LocalizationService.Instance}}"/>
+                        <Button x:Name="BtnCancel" Style="{StaticResource DangerButton}" Padding="11,6" IsEnabled="False" Click="Cancel_Click"
+                                Content="{Binding [BtnCancel], Source={x:Static res:LocalizationService.Instance}}"/>
+                    </StackPanel>
+                </Grid>
+            </Grid>
+        </Border>
+    </Grid>
 </UserControl>

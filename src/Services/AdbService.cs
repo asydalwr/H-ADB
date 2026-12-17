@@ -469,52 +469,66 @@ public sealed class AdbService
         status?.Report("Querying package lists...");
 
         // Run all 4 pm list queries in parallel for instant enumeration
-        var tAll = ExecuteAsync("shell pm list packages -f", serial, true, false, 20, ct);
-        var tUser = ExecuteAsync("shell pm list packages -3", serial, true, false, 15, ct);
-        var tSys = ExecuteAsync("shell pm list packages -s", serial, true, false, 15, ct);
+        var tAll = ExecuteAsync("shell pm list packages -f", serial, true, false, 25, ct);
+        var tUser = ExecuteAsync("shell pm list packages -3 -f", serial, true, false, 20, ct);
+        var tSys = ExecuteAsync("shell pm list packages -s", serial, true, false, 20, ct);
         var tDisabled = ExecuteAsync("shell pm list packages -d", serial, true, false, 15, ct);
 
         await Task.WhenAll(tAll, tUser, tSys, tDisabled);
 
         var allRes = await tAll;
-        if (!allRes.Success)
+        var userRes = await tUser;
+        if ((!allRes.Success || string.IsNullOrWhiteSpace(allRes.StdOut)) &&
+            (!userRes.Success || string.IsNullOrWhiteSpace(userRes.StdOut)))
         {
-            LogMessage($"[ERROR] Failed to enumerate packages: {allRes.StdErr}");
-            return new List<AppPackageInfo>();
+            // Last-resort fallback for restricted multi-user/OEM profiles
+            userRes = await ExecuteAsync("shell pm list packages --user 0 -3", serial, true, false, 20, ct);
+            if (!userRes.Success || string.IsNullOrWhiteSpace(userRes.StdOut))
+            {
+                LogMessage($"[ERROR] Failed to enumerate packages: {allRes.StdErr}");
+                return new List<AppPackageInfo>();
+            }
         }
 
-        var userSet = ParsePackageNameSet((await tUser).StdOut);
+        var userSet = ParsePackageNameSet(userRes.StdOut);
         var sysSet = ParsePackageNameSet((await tSys).StdOut);
         var disabledSet = ParsePackageNameSet((await tDisabled).StdOut);
 
+        string sourceLines = !string.IsNullOrWhiteSpace(allRes.StdOut) ? allRes.StdOut : userRes.StdOut;
         var map = new Dictionary<string, AppPackageInfo>(StringComparer.Ordinal);
-        foreach (string rawLine in allRes.StdOut.Replace("\r\n", "\n").Split('\n'))
+        void AddPackageLines(string stdout, bool forceUser)
         {
-            string line = rawLine.Trim();
-            if (!line.StartsWith("package:", StringComparison.Ordinal)) continue;
-            string body = line[8..];
-            int eq = body.LastIndexOf('=');
-            if (eq <= 0) continue;
-
-            string apkPath = body[..eq].Trim();
-            string pkg = body[(eq + 1)..].Trim();
-            if (string.IsNullOrEmpty(pkg) || map.ContainsKey(pkg)) continue;
-
-            AppPackageType pkgType = AppPackageType.System;
-            if (userSet.Contains(pkg))
-                pkgType = sysSet.Contains(pkg) ? AppPackageType.SystemUpdate : AppPackageType.User;
-            else if (apkPath.StartsWith("/data/app", StringComparison.Ordinal))
-                pkgType = AppPackageType.User;
-
-            map[pkg] = new AppPackageInfo
+            foreach (string rawLine in stdout.Replace("\r\n", "\n").Split('\n'))
             {
-                PackageName = pkg,
-                AppName = AppPackageInfo.DeriveFriendlyName(pkg),
-                InstallPath = apkPath,
-                PackageType = pkgType,
-                IsDisabled = disabledSet.Contains(pkg)
-            };
+                string line = rawLine.Trim();
+                if (!line.StartsWith("package:", StringComparison.Ordinal)) continue;
+                string body = line[8..].Trim();
+                int eq = body.LastIndexOf('=');
+                string apkPath = eq > 0 ? body[..eq].Trim() : string.Empty;
+                string pkg = eq > 0 ? body[(eq + 1)..].Trim() : body;
+                if (string.IsNullOrEmpty(pkg) || map.ContainsKey(pkg)) continue;
+
+                AppPackageType pkgType = forceUser ? AppPackageType.User : AppPackageType.System;
+                if (userSet.Contains(pkg))
+                    pkgType = sysSet.Contains(pkg) ? AppPackageType.SystemUpdate : AppPackageType.User;
+                else if (!forceUser && apkPath.StartsWith("/data/app", StringComparison.Ordinal))
+                    pkgType = AppPackageType.User;
+
+                map[pkg] = new AppPackageInfo
+                {
+                    PackageName = pkg,
+                    AppName = AppPackageInfo.DeriveFriendlyName(pkg),
+                    InstallPath = apkPath,
+                    PackageType = pkgType,
+                    IsDisabled = disabledSet.Contains(pkg)
+                };
+            }
         }
+
+        AddPackageLines(sourceLines, !allRes.Success);
+        // Ensure any third-party package from `-3` missing from `-f` is still included
+        if (!string.IsNullOrWhiteSpace(userRes.StdOut))
+            AddPackageLines(userRes.StdOut, true);
 
         status?.Report($"Reading version metadata for {map.Count} packages...");
         // Filter dumpsys output on-device to cut transfer from ~20MB to ~50KB

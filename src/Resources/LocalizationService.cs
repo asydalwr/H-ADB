@@ -287,6 +287,11 @@ public sealed class LocalizationService : INotifyPropertyChanged
         ["ItemDocsDownloads"] = "Downloads & Documents (/sdcard/Download, /sdcard/Documents)",
         ["ItemWhatsApp"] = "WhatsApp Media (/sdcard/Android/media/com.whatsapp)",
         ["TransferReady"] = "Ready for migration.",
+        ["ChkIncludeUpdatedSys"] = "Include Play-Updated System Apps",
+        ["StatusScanningApps"] = "Loading installed apps from {0}...",
+        ["StatusAppsLoaded"] = "Loaded {0} apps ({1} selected). Estimating media & accounts...",
+        ["StatusScanDone"] = "Source ready: {0} user apps, {1} accounts found.",
+        ["StatusScanFailed"] = "Failed to read apps from Source: {0}",
 
         // Adware Scanner
         ["AdwareTitle"] = "Hidden Adware & System Threat Scanner",
@@ -598,6 +603,11 @@ public sealed class LocalizationService : INotifyPropertyChanged
         ["ItemDocsDownloads"] = "التنزيلات والمستندات (/sdcard/Download, /sdcard/Documents)",
         ["ItemWhatsApp"] = "وسائط واتساب (/sdcard/Android/media/com.whatsapp)",
         ["TransferReady"] = "جاهز لبدء النقل.",
+        ["ChkIncludeUpdatedSys"] = "تضمين تطبيقات النظام المحدّثة",
+        ["StatusScanningApps"] = "جاري جلب التطبيقات المثبتة من {0}...",
+        ["StatusAppsLoaded"] = "تم تحميل {0} تطبيقاً ({1} محدد). جاري فحص الوسائط والحسابات...",
+        ["StatusScanDone"] = "المصدر جاهز: {0} تطبيق مستخدم، و{1} حساب مسجل.",
+        ["StatusScanFailed"] = "تعذّر قراءة تطبيقات الهاتف المصدر: {0}",
 
         // Adware Scanner
         ["AdwareTitle"] = "فاحص الإعلانات الضارة والتطبيقات المشبوهة",

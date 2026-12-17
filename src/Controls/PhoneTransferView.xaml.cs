@@ -31,8 +31,13 @@ public partial class PhoneTransferView : UserControl
 
     private List<ConnectedDeviceEntry> _authorizedDevices = new();
     private CancellationTokenSource? _cts;
+    private CancellationTokenSource? _scanCts;
     private long _targetFreeBytes;
     private bool _isBusy;
+    private bool _isScanningSource;
+    private bool _suppressSelectionEvents;
+    private string _deviceListSignature = string.Empty;
+    private string? _loadedSourceSerial;
     private (int Ok, int Skip, int Fail)? _lastReportCounts;
 
     public PhoneTransferView(AdbService adb, AppIconService iconService)
@@ -55,6 +60,12 @@ public partial class PhoneTransferView : UserControl
         UpdateStorageGuard();
         UpdateEmptyHintsAndCounts();
         UpdateReportSummaryLabel();
+
+        IsVisibleChanged += (_, _) =>
+        {
+            if (IsVisible)
+                MaybeAutoScanSource();
+        };
 
         LocalizationService.Instance.LanguageChanged += (_, _) =>
         {
@@ -83,25 +94,66 @@ public partial class PhoneTransferView : UserControl
     public void UpdateConnectedDevices(List<ConnectedDeviceEntry> devices)
     {
         _authorizedDevices = devices.Where(d => d.IsAuthorized).ToList();
-        string? prevSrc = (CmbSource.SelectedItem as ConnectedDeviceEntry)?.Serial;
-        string? prevDst = (CmbTarget.SelectedItem as ConnectedDeviceEntry)?.Serial;
+        string newSig = string.Join("|", _authorizedDevices.Select(d => d.Serial));
 
-        CmbSource.ItemsSource = null;
-        CmbSource.ItemsSource = _authorizedDevices;
-        CmbTarget.ItemsSource = null;
-        CmbTarget.ItemsSource = _authorizedDevices;
+        if (!string.Equals(newSig, _deviceListSignature, StringComparison.Ordinal))
+        {
+            _deviceListSignature = newSig;
+            string? prevSrc = (CmbSource.SelectedItem as ConnectedDeviceEntry)?.Serial;
+            string? prevDst = (CmbTarget.SelectedItem as ConnectedDeviceEntry)?.Serial;
+
+            _suppressSelectionEvents = true;
+            try
+            {
+                CmbSource.ItemsSource = null;
+                CmbSource.ItemsSource = _authorizedDevices;
+                CmbTarget.ItemsSource = null;
+                CmbTarget.ItemsSource = _authorizedDevices;
+
+                if (_authorizedDevices.Count >= 2)
+                {
+                    var srcMatch = _authorizedDevices.FirstOrDefault(d => string.Equals(d.Serial, prevSrc, StringComparison.OrdinalIgnoreCase))
+                                   ?? _authorizedDevices[0];
+                    CmbSource.SelectedItem = srcMatch;
+                    CmbTarget.SelectedItem = _authorizedDevices.FirstOrDefault(d =>
+                                                 string.Equals(d.Serial, prevDst, StringComparison.OrdinalIgnoreCase) &&
+                                                 !string.Equals(d.Serial, srcMatch.Serial, StringComparison.OrdinalIgnoreCase))
+                                             ?? _authorizedDevices.FirstOrDefault(d =>
+                                                 !string.Equals(d.Serial, srcMatch.Serial, StringComparison.OrdinalIgnoreCase));
+                }
+                else if (_authorizedDevices.Count == 1)
+                {
+                    CmbSource.SelectedIndex = 0;
+                    CmbTarget.SelectedIndex = -1;
+                }
+                else
+                {
+                    CmbSource.SelectedIndex = -1;
+                    CmbTarget.SelectedIndex = -1;
+                    _loadedSourceSerial = null;
+                    _allApps.Clear();
+                    _accounts.Clear();
+                    _customFolders.Clear();
+                    ApplyAppFilter();
+                }
+            }
+            finally
+            {
+                _suppressSelectionEvents = false;
+            }
+
+            _ = RefreshTargetStorageAsync();
+            if (IsVisible)
+                MaybeAutoScanSource();
+        }
 
         if (_authorizedDevices.Count >= 2)
         {
-            CmbSource.SelectedItem = _authorizedDevices.FirstOrDefault(d => d.Serial == prevSrc) ?? _authorizedDevices[0];
-            CmbTarget.SelectedItem = _authorizedDevices.FirstOrDefault(d => d.Serial == prevDst && d.Serial != (CmbSource.SelectedItem as ConnectedDeviceEntry)?.Serial)
-                                     ?? _authorizedDevices.FirstOrDefault(d => d.Serial != (CmbSource.SelectedItem as ConnectedDeviceEntry)?.Serial);
             BtnStartMig.IsEnabled = !_isBusy;
             BtnOneCable.IsEnabled = !_isBusy;
         }
         else if (_authorizedDevices.Count == 1)
         {
-            CmbSource.SelectedIndex = 0;
             BtnStartMig.IsEnabled = false;
             BtnOneCable.IsEnabled = !_isBusy;
         }
@@ -112,7 +164,6 @@ public partial class PhoneTransferView : UserControl
         }
 
         UpdateDualStatusDisplay();
-        _ = RefreshTargetStorageAsync();
     }
 
     private void UpdateDualStatusDisplay()
@@ -137,7 +188,22 @@ public partial class PhoneTransferView : UserControl
     }
 
     private async void DeviceSelection_Changed(object sender, SelectionChangedEventArgs e)
-        => await RefreshTargetStorageAsync();
+    {
+        if (_suppressSelectionEvents) return;
+        await RefreshTargetStorageAsync();
+        if (ReferenceEquals(sender, CmbSource) && IsVisible)
+            MaybeAutoScanSource();
+    }
+
+    private void MaybeAutoScanSource()
+    {
+        if (_isBusy || _isScanningSource) return;
+        if (CmbSource.SelectedItem is not ConnectedDeviceEntry src || !src.IsAuthorized) return;
+        if (string.Equals(_loadedSourceSerial, src.Serial, StringComparison.OrdinalIgnoreCase) && _allApps.Count > 0)
+            return;
+
+        _ = ScanSourceAsync(src, forceRefresh: false);
+    }
 
     private async Task RefreshTargetStorageAsync()
     {
@@ -186,13 +252,16 @@ public partial class PhoneTransferView : UserControl
 
     private void UpdateEmptyHintsAndCounts()
     {
-        int selectedApps = _allApps.Count(a => a.IsSelected);
-        LblAppsCount.Text = $"{selectedApps} / {_allApps.Count}";
+        int selectedApps = _filteredApps.Count(a => a.IsSelected);
+        LblAppsCount.Text = $"{selectedApps} / {_filteredApps.Count}";
         LblAppsEmpty.Visibility = _filteredApps.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
         LblCustomFoldersEmpty.Visibility = _customFolders.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
         LblAccountsEmpty.Visibility = _accounts.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
         LblReportEmpty.Visibility = _reportResults.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
     }
+
+    private void IncludeSysUpdates_Changed(object sender, RoutedEventArgs e)
+        => ApplyAppFilter();
 
     private void UpdateReportSummaryLabel()
     {
@@ -210,18 +279,33 @@ public partial class PhoneTransferView : UserControl
             MessageBox.Show("Select a Source device first.", "Scan Source", MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
+        await ScanSourceAsync(src, forceRefresh: true);
+    }
 
+    private async Task ScanSourceAsync(ConnectedDeviceEntry src, bool forceRefresh)
+    {
+        if (!forceRefresh && _isScanningSource) return;
+
+        _scanCts?.Cancel();
+        _scanCts?.Dispose();
+        _scanCts = new CancellationTokenSource();
+        var ct = _scanCts.Token;
+
+        _isScanningSource = true;
         BtnScanSource.IsEnabled = false;
-        LblTransferStatus.Text = $"Scanning apps, media sizes & accounts on {src.DisplayName}...";
+        var loc = LocalizationService.Instance;
+        LblTransferStatus.Text = string.Format(loc["StatusScanningApps"], src.DisplayName);
 
         try
         {
-            // 1. User apps with icons & real labels
-            var pkgs = await _adb.GetInstalledPackagesAsync(src.Serial);
+            // 1. Load installed apps fast and show immediately in AppsGrid
+            var pkgs = await _adb.GetInstalledPackagesAsync(src.Serial, null, ct);
+            ct.ThrowIfCancellationRequested();
+
             _allApps.Clear();
-            foreach (var p in pkgs.Where(x => x.PackageType == AppPackageType.User))
+            foreach (var p in pkgs.Where(x => x.PackageType is AppPackageType.User or AppPackageType.SystemUpdate))
             {
-                p.IsSelected = true;
+                p.IsSelected = p.PackageType == AppPackageType.User;
                 p.Icon = _iconService.GetImmediateIcon(p);
                 string? lbl = _iconService.GetCachedLabel(p.CacheKey);
                 if (!string.IsNullOrWhiteSpace(lbl)) p.AppName = lbl;
@@ -235,8 +319,16 @@ public partial class PhoneTransferView : UserControl
                 };
                 _allApps.Add(p);
             }
-            ApplyAppFilter();
 
+            _loadedSourceSerial = src.Serial;
+            ApplyAppFilter();
+            UpdateStorageGuard();
+
+            int shown = _filteredApps.Count;
+            int sel = _filteredApps.Count(a => a.IsSelected);
+            LblTransferStatus.Text = string.Format(loc["StatusAppsLoaded"], shown, sel);
+
+            // Start async high-speed icon & real label extraction
             _ = _iconService.ExtractBatchAsync(_allApps, src.Serial, 6, (p, meta) =>
             {
                 Dispatcher.BeginInvoke(() =>
@@ -244,25 +336,39 @@ public partial class PhoneTransferView : UserControl
                     if (meta.Icon != null) p.Icon = meta.Icon;
                     if (!string.IsNullOrWhiteSpace(meta.RealLabel)) p.AppName = meta.RealLabel;
                 });
-            }, null, CancellationToken.None);
+            }, null, ct);
 
-            // 2. Media category sizes
-            foreach (var cat in _mediaCategories)
-                cat.EstimatedBytes = await _engine.EstimateRemotePathsBytesAsync(src.Serial, cat.RemotePaths);
-
-            // 3. Accounts checklist
-            var accs = await _engine.GetRegisteredAccountsAsync(src.Serial);
+            // 2. Load Accounts checklist
+            var accs = await _engine.GetRegisteredAccountsAsync(src.Serial, ct);
+            ct.ThrowIfCancellationRequested();
             _accounts.Clear();
             foreach (var a in accs) _accounts.Add(a);
+            UpdateEmptyHintsAndCounts();
+
+            // 3. Media category sizes in background without delaying app list
+            await Task.WhenAll(_mediaCategories.Select(async cat =>
+            {
+                long sz = await _engine.EstimateRemotePathsBytesAsync(src.Serial, cat.RemotePaths, ct);
+                cat.EstimatedBytes = sz;
+            }));
 
             await RefreshTargetStorageAsync();
             UpdateStorageGuard();
-            UpdateEmptyHintsAndCounts();
-            LblTransferStatus.Text = $"Source scan complete: {_allApps.Count} user apps, {_accounts.Count} accounts found.";
+            LblTransferStatus.Text = string.Format(loc["StatusScanDone"], _allApps.Count(a => a.PackageType == AppPackageType.User), _accounts.Count);
+        }
+        catch (OperationCanceledException)
+        {
+            // Superseded by newer Source scan
+        }
+        catch (Exception ex)
+        {
+            LblTransferStatus.Text = string.Format(loc["StatusScanFailed"], ex.Message);
+            _adb.LogMessage($"[ERROR] PhoneTransfer scan failed: {ex.Message}");
         }
         finally
         {
-            BtnScanSource.IsEnabled = true;
+            _isScanningSource = false;
+            BtnScanSource.IsEnabled = !_isBusy;
         }
     }
 
@@ -285,9 +391,12 @@ public partial class PhoneTransferView : UserControl
     private void ApplyAppFilter()
     {
         string q = TxtAppSearch.Text.Trim();
+        bool includeSysUpdates = ChkIncludeSysUpdates?.IsChecked == true;
         _filteredApps.Clear();
         foreach (var a in _allApps)
         {
+            if (a.PackageType == AppPackageType.SystemUpdate && !includeSysUpdates)
+                continue;
             if (string.IsNullOrEmpty(q) ||
                 a.AppName.Contains(q, StringComparison.OrdinalIgnoreCase) ||
                 a.PackageName.Contains(q, StringComparison.OrdinalIgnoreCase))
@@ -333,8 +442,18 @@ public partial class PhoneTransferView : UserControl
         if (CmbSource.Items.Count < 2) return;
         int s = CmbSource.SelectedIndex;
         int t = CmbTarget.SelectedIndex;
-        CmbSource.SelectedIndex = t;
-        CmbTarget.SelectedIndex = s;
+        _suppressSelectionEvents = true;
+        try
+        {
+            CmbSource.SelectedIndex = t;
+            CmbTarget.SelectedIndex = s;
+        }
+        finally
+        {
+            _suppressSelectionEvents = false;
+        }
+        _ = RefreshTargetStorageAsync();
+        MaybeAutoScanSource();
     }
 
     private async void WirelessInline_Click(object sender, RoutedEventArgs e)
